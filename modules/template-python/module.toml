@@ -1,0 +1,17 @@
+[module]
+id            = "orphee.template"
+version       = "0.1.0"
+runtime       = "python"
+targets       = ["server", "desktop"]
+description   = "Gabarit de module Python — à copier pour créer un nouveau module"
+
+[capabilities]
+provides = ["example.echo"]
+requires = []
+
+[io]
+inputs  = [{ name = "text", type = "str" }]
+outputs = [{ name = "echo", type = "str" }]
+
+[resources]
+gpu_optional = false

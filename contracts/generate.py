@@ -85,6 +85,7 @@ def main() -> None:
 
     run_flatc(flatc, ["--python", "--gen-onefile", "-o", str(PY_OUT)])
     run_flatc(flatc, ["--ts", "-o", str(TS_OUT)])
+    (PY_OUT / "__init__.py").touch()
 
     expected_py = [PY_OUT / f"{Path(s).stem}_generated.py" for s in SCHEMAS]
     if missing_py := [p.name for p in expected_py if not p.is_file()]:

@@ -65,9 +65,7 @@ def parse_schema(path: Path) -> Model:
 def snapshot() -> Model:
     return {
         "version": 1,
-        "files": {
-            p.name: parse_schema(p) for p in sorted(SCHEMAS_DIR.glob("*.fbs"))
-        },
+        "files": {p.name: parse_schema(p) for p in sorted(SCHEMAS_DIR.glob("*.fbs"))},
     }
 
 
