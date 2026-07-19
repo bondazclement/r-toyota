@@ -1,0 +1,31 @@
+// Suivi de jobs d'analyse (SPEC para.4.9) : statut global + progression par etape.
+// Chaque etape est reprenable et mise en cache (cle = hash contenu + version
+// module + parametres) ; `cache_key` trace cette cle.
+
+namespace orphee;
+
+enum JobState : uint8 {
+  Pending = 0,
+  Running = 1,
+  Succeeded = 2,
+  Failed = 3,
+  Cancelled = 4,
+}
+
+table JobStep {
+  name:string;              // "decode", "separate", "transcribe"...
+  state:JobState;
+  progress_permille:uint16; // 0-1000
+  message:string;           // erreur structuree ou info de progression
+  cache_key:string;
+  cached:bool;              // true si le resultat venait du cache
+}
+
+table Job {
+  id:string;                // UUID
+  kind:string;              // "analyze"
+  state:JobState;
+  steps:[JobStep];
+  created_unix_us:uint64;
+  updated_unix_us:uint64;
+}

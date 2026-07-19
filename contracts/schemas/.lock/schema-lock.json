@@ -1,0 +1,761 @@
+{
+  "files": {
+    "audio.fbs": {
+      "enums": {},
+      "file_identifier": null,
+      "root_type": null,
+      "structs": {},
+      "tables": {
+        "AudioAsset": [
+          [
+            "blob_hash",
+            "string"
+          ],
+          [
+            "pcm_hash",
+            "string"
+          ],
+          [
+            "codec",
+            "string"
+          ],
+          [
+            "container",
+            "string"
+          ],
+          [
+            "duration_us",
+            "uint64"
+          ],
+          [
+            "sample_rate",
+            "uint32"
+          ],
+          [
+            "channels",
+            "uint8"
+          ],
+          [
+            "source_channels",
+            "uint8"
+          ],
+          [
+            "lufs_centi",
+            "int16"
+          ],
+          [
+            "title",
+            "string"
+          ],
+          [
+            "artist",
+            "string"
+          ]
+        ],
+        "Stem": [
+          [
+            "kind",
+            "StemKind"
+          ],
+          [
+            "blob_hash",
+            "string"
+          ],
+          [
+            "present",
+            "bool"
+          ],
+          [
+            "rms_centi_dbfs",
+            "int16"
+          ]
+        ],
+        "StemSet": [
+          [
+            "asset_pcm_hash",
+            "string"
+          ],
+          [
+            "separator",
+            "string"
+          ],
+          [
+            "separator_version",
+            "string"
+          ],
+          [
+            "stems",
+            "[Stem]"
+          ]
+        ]
+      }
+    },
+    "common.fbs": {
+      "enums": {
+        "StemKind": {
+          "type": "uint8",
+          "values": {
+            "Bass": "2",
+            "Drums": "1",
+            "Guitar": "4",
+            "Mix": "0",
+            "Other": "6",
+            "Piano": "5",
+            "Vocals": "3"
+          }
+        }
+      },
+      "file_identifier": null,
+      "root_type": null,
+      "structs": {},
+      "tables": {}
+    },
+    "event.fbs": {
+      "enums": {},
+      "file_identifier": null,
+      "root_type": null,
+      "structs": {},
+      "tables": {
+        "Event": [
+          [
+            "seq",
+            "uint64"
+          ],
+          [
+            "topic",
+            "string"
+          ],
+          [
+            "source_module",
+            "string"
+          ],
+          [
+            "ts_unix_us",
+            "uint64"
+          ],
+          [
+            "payload_type",
+            "string"
+          ],
+          [
+            "payload",
+            "[ubyte]"
+          ]
+        ]
+      }
+    },
+    "instrument.fbs": {
+      "enums": {
+        "EngineKind": {
+          "type": "uint8",
+          "values": {
+            "Fm": "3",
+            "Physical": "2",
+            "Sampler": "0",
+            "Wavetable": "1"
+          }
+        },
+        "LoopMode": {
+          "type": "uint8",
+          "values": {
+            "Forward": "1",
+            "Off": "0",
+            "PingPong": "2"
+          }
+        },
+        "SampleFormat": {
+          "type": "uint8",
+          "values": {
+            "PcmF32": "0",
+            "PcmS16": "1",
+            "PcmS24": "2"
+          }
+        }
+      },
+      "file_identifier": "OINS",
+      "root_type": "Instrument",
+      "structs": {},
+      "tables": {
+        "Envelope": [
+          [
+            "attack_ms",
+            "uint32"
+          ],
+          [
+            "decay_ms",
+            "uint32"
+          ],
+          [
+            "sustain_q15",
+            "uint16"
+          ],
+          [
+            "release_ms",
+            "uint32"
+          ]
+        ],
+        "Instrument": [
+          [
+            "format_version",
+            "uint16"
+          ],
+          [
+            "id",
+            "string"
+          ],
+          [
+            "name",
+            "string"
+          ],
+          [
+            "family",
+            "string"
+          ],
+          [
+            "license",
+            "string"
+          ],
+          [
+            "engine",
+            "EngineKind"
+          ],
+          [
+            "layers",
+            "[Layer]"
+          ],
+          [
+            "envelope",
+            "Envelope"
+          ],
+          [
+            "profiles",
+            "[Profile]"
+          ]
+        ],
+        "Layer": [
+          [
+            "vel_lo",
+            "uint8"
+          ],
+          [
+            "vel_hi",
+            "uint8"
+          ],
+          [
+            "round_robin",
+            "uint8"
+          ],
+          [
+            "zones",
+            "[Zone]"
+          ]
+        ],
+        "Profile": [
+          [
+            "name",
+            "string"
+          ],
+          [
+            "max_layers",
+            "uint8"
+          ],
+          [
+            "sample_rate",
+            "uint32"
+          ],
+          [
+            "sample_format",
+            "SampleFormat"
+          ],
+          [
+            "round_robin",
+            "bool"
+          ]
+        ],
+        "Zone": [
+          [
+            "key_lo",
+            "uint8"
+          ],
+          [
+            "key_hi",
+            "uint8"
+          ],
+          [
+            "root_key",
+            "uint8"
+          ],
+          [
+            "sample",
+            "string"
+          ],
+          [
+            "loop_start",
+            "uint32"
+          ],
+          [
+            "loop_end",
+            "uint32"
+          ],
+          [
+            "loop_mode",
+            "LoopMode"
+          ],
+          [
+            "fine_tune_cents",
+            "int16"
+          ],
+          [
+            "gain_centi_db",
+            "int16"
+          ]
+        ]
+      }
+    },
+    "job.fbs": {
+      "enums": {
+        "JobState": {
+          "type": "uint8",
+          "values": {
+            "Cancelled": "4",
+            "Failed": "3",
+            "Pending": "0",
+            "Running": "1",
+            "Succeeded": "2"
+          }
+        }
+      },
+      "file_identifier": null,
+      "root_type": null,
+      "structs": {},
+      "tables": {
+        "Job": [
+          [
+            "id",
+            "string"
+          ],
+          [
+            "kind",
+            "string"
+          ],
+          [
+            "state",
+            "JobState"
+          ],
+          [
+            "steps",
+            "[JobStep]"
+          ],
+          [
+            "created_unix_us",
+            "uint64"
+          ],
+          [
+            "updated_unix_us",
+            "uint64"
+          ]
+        ],
+        "JobStep": [
+          [
+            "name",
+            "string"
+          ],
+          [
+            "state",
+            "JobState"
+          ],
+          [
+            "progress_permille",
+            "uint16"
+          ],
+          [
+            "message",
+            "string"
+          ],
+          [
+            "cache_key",
+            "string"
+          ],
+          [
+            "cached",
+            "bool"
+          ]
+        ]
+      }
+    },
+    "match.fbs": {
+      "enums": {},
+      "file_identifier": null,
+      "root_type": null,
+      "structs": {},
+      "tables": {
+        "InstrumentMatch": [
+          [
+            "instrument_id",
+            "string"
+          ],
+          [
+            "name",
+            "string"
+          ],
+          [
+            "library",
+            "string"
+          ],
+          [
+            "family",
+            "string"
+          ],
+          [
+            "score",
+            "float"
+          ],
+          [
+            "explanations",
+            "[MatchExplanation]"
+          ],
+          [
+            "preview_url",
+            "string"
+          ]
+        ],
+        "InstrumentMatchSet": [
+          [
+            "track_id",
+            "uint16"
+          ],
+          [
+            "stem",
+            "StemKind"
+          ],
+          [
+            "matches",
+            "[InstrumentMatch]"
+          ]
+        ],
+        "MatchExplanation": [
+          [
+            "descriptor",
+            "string"
+          ],
+          [
+            "weight",
+            "float"
+          ],
+          [
+            "text",
+            "string"
+          ]
+        ]
+      }
+    },
+    "score.fbs": {
+      "enums": {
+        "Articulation": {
+          "type": "uint8",
+          "values": {
+            "Accent": "3",
+            "Ghost": "7",
+            "Legato": "2",
+            "Marcato": "5",
+            "None": "0",
+            "PalmMute": "6",
+            "Staccato": "1",
+            "Tenuto": "4"
+          }
+        },
+        "ChordQuality": {
+          "type": "uint8",
+          "values": {
+            "Add9": "13",
+            "Aug": "4",
+            "Dim": "3",
+            "Dom7": "7",
+            "Maj": "1",
+            "Maj6": "11",
+            "Maj7": "8",
+            "Min": "2",
+            "Min6": "12",
+            "Min7": "9",
+            "Min7b5": "10",
+            "N": "0",
+            "Sus2": "5",
+            "Sus4": "6"
+          }
+        },
+        "ControlKind": {
+          "type": "uint8",
+          "values": {
+            "Cc": "0",
+            "ChannelPressure": "2",
+            "PitchBend": "1",
+            "PolyPressure": "3"
+          }
+        },
+        "KeyMode": {
+          "type": "uint8",
+          "values": {
+            "Major": "0",
+            "Minor": "1"
+          }
+        },
+        "TrackKind": {
+          "type": "uint8",
+          "values": {
+            "Automation": "3",
+            "Chord": "2",
+            "Percussion": "1",
+            "Pitched": "0"
+          }
+        }
+      },
+      "file_identifier": "ORPH",
+      "root_type": "Score",
+      "structs": {
+        "ChordEvent": [
+          [
+            "tick",
+            "uint32"
+          ],
+          [
+            "duration",
+            "uint32"
+          ],
+          [
+            "root",
+            "uint8"
+          ],
+          [
+            "quality",
+            "ChordQuality"
+          ],
+          [
+            "bass",
+            "uint8"
+          ],
+          [
+            "confidence",
+            "uint8"
+          ]
+        ],
+        "ControlPoint": [
+          [
+            "tick",
+            "uint32"
+          ],
+          [
+            "kind",
+            "ControlKind"
+          ],
+          [
+            "number",
+            "uint8"
+          ],
+          [
+            "value",
+            "uint16"
+          ]
+        ],
+        "KeyPoint": [
+          [
+            "tick",
+            "uint32"
+          ],
+          [
+            "tonic",
+            "uint8"
+          ],
+          [
+            "mode",
+            "KeyMode"
+          ]
+        ],
+        "Note": [
+          [
+            "tick",
+            "uint32"
+          ],
+          [
+            "duration",
+            "uint32"
+          ],
+          [
+            "pitch",
+            "uint8"
+          ],
+          [
+            "velocity",
+            "uint8"
+          ],
+          [
+            "channel",
+            "uint8"
+          ],
+          [
+            "articulation",
+            "Articulation"
+          ],
+          [
+            "raw_onset_us",
+            "uint32"
+          ],
+          [
+            "confidence",
+            "uint8"
+          ]
+        ],
+        "TempoPoint": [
+          [
+            "tick",
+            "uint32"
+          ],
+          [
+            "micros_per_quarter",
+            "uint32"
+          ]
+        ],
+        "TimeSigPoint": [
+          [
+            "tick",
+            "uint32"
+          ],
+          [
+            "numerator",
+            "uint8"
+          ],
+          [
+            "denominator",
+            "uint8"
+          ]
+        ]
+      },
+      "tables": {
+        "InstrumentRef": [
+          [
+            "id",
+            "string"
+          ],
+          [
+            "program",
+            "uint8"
+          ],
+          [
+            "bank",
+            "uint16"
+          ]
+        ],
+        "Marker": [
+          [
+            "tick",
+            "uint32"
+          ],
+          [
+            "label",
+            "string"
+          ]
+        ],
+        "ModuleVersion": [
+          [
+            "name",
+            "string"
+          ],
+          [
+            "version",
+            "string"
+          ]
+        ],
+        "Provenance": [
+          [
+            "generator",
+            "string"
+          ],
+          [
+            "generator_version",
+            "string"
+          ],
+          [
+            "source_hash",
+            "string"
+          ],
+          [
+            "created_unix",
+            "uint64"
+          ],
+          [
+            "modules",
+            "[ModuleVersion]"
+          ]
+        ],
+        "Score": [
+          [
+            "format_version",
+            "uint16"
+          ],
+          [
+            "ppq",
+            "uint16"
+          ],
+          [
+            "title",
+            "string"
+          ],
+          [
+            "tempo_map",
+            "[TempoPoint]"
+          ],
+          [
+            "time_sig_map",
+            "[TimeSigPoint]"
+          ],
+          [
+            "key_map",
+            "[KeyPoint]"
+          ],
+          [
+            "tracks",
+            "[Track]"
+          ],
+          [
+            "chords",
+            "[ChordEvent]"
+          ],
+          [
+            "markers",
+            "[Marker]"
+          ],
+          [
+            "provenance",
+            "Provenance"
+          ]
+        ],
+        "Track": [
+          [
+            "id",
+            "uint16"
+          ],
+          [
+            "name",
+            "string"
+          ],
+          [
+            "kind",
+            "TrackKind"
+          ],
+          [
+            "instrument_binding",
+            "InstrumentRef"
+          ],
+          [
+            "notes",
+            "[Note]"
+          ],
+          [
+            "controls",
+            "[ControlPoint]"
+          ]
+        ]
+      }
+    }
+  },
+  "version": 1
+}

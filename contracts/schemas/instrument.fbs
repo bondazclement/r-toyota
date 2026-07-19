@@ -1,0 +1,78 @@
+// Representation binaire du format d'instrument `.orphinst` - SPEC para.7.1.
+// L'enveloppe d'edition est du TOML ; ce schema est le miroir compile, lisible
+// zero-copie par orphee-core (y compris depuis flash/PSRAM sur MCU).
+// Valeurs temporelles/gains en entiers : millisecondes, centiemes, Q15.
+
+namespace orphee;
+
+enum EngineKind : uint8 {
+  Sampler = 0,
+  Wavetable = 1,
+  Physical = 2,
+  Fm = 3,
+}
+
+enum LoopMode : uint8 {
+  Off = 0,
+  Forward = 1,
+  PingPong = 2,
+}
+
+enum SampleFormat : uint8 {
+  PcmF32 = 0,
+  PcmS16 = 1,
+  PcmS24 = 2,
+}
+
+// Une zone : un echantillon mappe sur une plage de clavier.
+table Zone {
+  key_lo:uint8;
+  key_hi:uint8;
+  root_key:uint8;
+  sample:string;            // chemin relatif au paquet d'instrument
+  loop_start:uint32;        // en echantillons
+  loop_end:uint32;
+  loop_mode:LoopMode;
+  fine_tune_cents:int16;
+  gain_centi_db:int16;      // gain en centiemes de dB (-600 = -6.00 dB)
+}
+
+table Layer {
+  vel_lo:uint8;
+  vel_hi:uint8;
+  round_robin:uint8;        // index de round-robin (0 = unique)
+  zones:[Zone];
+}
+
+// ADSR en entiers ; sustain en Q15 (0..32767 <-> 0.0..1.0).
+table Envelope {
+  attack_ms:uint32;
+  decay_ms:uint32;
+  sustain_q15:uint16;
+  release_ms:uint32;
+}
+
+// Profil de degradation par cible contrainte (SPEC para.7.1 `profiles.mcu`).
+table Profile {
+  name:string;              // "mcu", "sbc"...
+  max_layers:uint8;
+  sample_rate:uint32;
+  sample_format:SampleFormat;
+  round_robin:bool;
+}
+
+table Instrument {
+  format_version:uint16;    // = 1
+  id:string;                // "orphee.piano.salamander-v3"
+  name:string;
+  family:string;            // taxonomie pointee : "keyboard.piano.grand"
+  license:string;           // SPDX ou nom de licence de la bibliotheque source
+  engine:EngineKind;
+  layers:[Layer];
+  envelope:Envelope;
+  profiles:[Profile];
+}
+
+root_type Instrument;
+file_identifier "OINS";
+file_extension "orphinst";

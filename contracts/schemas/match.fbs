@@ -1,0 +1,29 @@
+// Appariement timbral piste -> instruments de la bibliotheque (SPEC para.4.8).
+// Le score de similarite n'est pas une position temporelle : float autorise.
+
+include "common.fbs";
+
+namespace orphee;
+
+// Une contribution de descripteur a l'explication (" attaque tres courte "...).
+table MatchExplanation {
+  descriptor:string;        // nom du descripteur ("attack_time", "inharmonicity"...)
+  weight:float;             // contribution au score, signee
+  text:string;              // formulation lisible
+}
+
+table InstrumentMatch {
+  instrument_id:string;
+  name:string;
+  library:string;
+  family:string;
+  score:float;              // fusion alpha*cos(embedding) + beta*(1 - mahalanobis)
+  explanations:[MatchExplanation];  // top-5 descripteurs contributifs
+  preview_url:string;
+}
+
+table InstrumentMatchSet {
+  track_id:uint16;          // id de la piste du Score
+  stem:StemKind;
+  matches:[InstrumentMatch]; // tries par score decroissant, top-N (defaut 10)
+}
