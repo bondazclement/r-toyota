@@ -1,0 +1,22 @@
+{
+  "name": "@orphee/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lecture TypeScript des contrats FlatBuffers d'Orphée",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "generate": "python3 ../generate.py",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "flatbuffers": "24.3.25"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
