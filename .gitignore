@@ -1,0 +1,46 @@
+# Generated FlatBuffers code — never committed (SPEC §3.2), except the frozen
+# artifact published in hosts/firmware/ at M7.
+contracts/gen/
+contracts/ts/src/gen/
+bindings/python/src/orphee_contracts/gen/
+
+# C / CMake
+build/
+cmake-build-*/
+*.o
+*.a
+*.elf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+*.egg-info/
+
+# Node
+node_modules/
+hosts/web/ui/dist/
+contracts/ts/dist/
+.vite/
+
+# Environments & secrets — never committed (SPEC §11)
+.env
+.env.*
+!.env.example
+
+# Runtime data volumes
+blobs/
+models/
+instruments-data/
+pgdata/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
