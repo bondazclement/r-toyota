@@ -4,6 +4,10 @@ import type { Job } from "../api/client";
 const STEP_LABELS: Record<string, string> = {
   decode: "Décodage",
   separate: "Séparation des pistes",
+  rhythm: "Battue & tempo",
+  transcribe: "Transcription",
+  tonal: "Tonalité & accords",
+  quantize: "Partition",
 };
 
 export function PipelineProgress({ job }: { job: Job }) {

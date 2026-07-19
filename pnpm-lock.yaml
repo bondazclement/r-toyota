@@ -47,6 +47,9 @@ importers:
       react-router-dom:
         specifier: ^7.13.0
         version: 7.18.1(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      verovio:
+        specifier: ^6.2.0
+        version: 6.2.0
       wavesurfer.js:
         specifier: ^7.12.11
         version: 7.12.11
@@ -1681,6 +1684,10 @@ packages:
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
+  verovio@6.2.0:
+    resolution: {integrity: sha512-yYU4CAik+ln4tdDOSLJPypQ24fiRsJtNgmgobsPnrSQYxesjwLrrPvth4mumeBRh3S20VERw9+GPXpRyhT1R4A==}
+    engines: {node: '>= 14.18.0'}
+
   vite-node@3.2.4:
     resolution: {integrity: sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
@@ -3246,6 +3253,8 @@ snapshots:
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
+
+  verovio@6.2.0: {}
 
   vite-node@3.2.4(@types/node@26.1.1)(jiti@2.7.0)(lightningcss@1.32.0):
     dependencies:

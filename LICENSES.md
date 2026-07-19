@@ -70,6 +70,7 @@
 | wavesurfer.js | 7.x | BSD-3-Clause | formes d'onde / lecteur de stems |
 | @fontsource-variable/fraunces | 5.x | OFL-1.1 (police) / MIT (paquet) | titrage (DA) |
 | @fontsource-variable/inter | 5.x | OFL-1.1 (police) / MIT (paquet) | texte d'interface (DA) |
+| verovio | 6.2.0 | LGPL-3.0-or-later (⚠ copyleft faible — ADR-0005) | gravure de partition (WASM, chargé dynamiquement, non modifié) |
 
 ## Infrastructure
 

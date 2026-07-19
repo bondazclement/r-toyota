@@ -71,7 +71,7 @@ pnpm --filter @orphee/contracts test
 - [x] **M0 — Fondations** : contrats figés, `orph-compile`, kernel, squelettes web, CI, compose.
 - [x] **M1 — Ingestion & séparation** : décodage FFmpeg large, BlobStore blake3, jobs, séparation 6 stems (Demucs serveur / repli déterministe), lecteurs de stems
 - [x] **M2 — Rythme & transcription** : beats/tempo, transcription routée par stem (basic-pitch/pYIN/onsets), quantification adaptative, exports .orph + MusicXML + MIDI — F-mesure 0,90 (piano) / 0,82 (guitare)
-- [ ] M3 — Accords & notation
+- [x] **M3 — Accords & notation** : tonalité (Krumhansl–Schmuckler), grille d'accords lettrée (gabarits + Viterbi, inversions par la basse), accords dans `.orph`/MusicXML, éditeur de corrections, gravure Verovio (ADR-0005) — exactitude accords 0,78 (seuil 0,65)
 - [ ] M4 — Instruments (fin du Module 1)
 - [ ] M5 — Moteur de son
 - [ ] M6 — Desktop / Raspberry Pi

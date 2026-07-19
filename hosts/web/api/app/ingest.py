@@ -144,6 +144,19 @@ class StemOut(BaseModel):
     url: str
 
 
+class ChordIn(BaseModel):
+    start_tick: int = Field(ge=0)
+    end_tick: int = Field(gt=0)
+    root: int = Field(ge=0, le=11)
+    quality: str
+    bass: int | None = Field(default=None, ge=0, le=11)
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+
+
+class ChordsIn(BaseModel):
+    chords: list[ChordIn]
+
+
 class ScoreOut(BaseModel):
     tempo_bpm: float
     note_count: int
@@ -564,3 +577,96 @@ async def serve_blob(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "blob introuvable") from exc
     media_type = _BLOB_MEDIA_TYPES.get(media, "application/octet-stream")
     return FileResponse(path, media_type=media_type)
+
+
+# --- Grille d'accords (M3) --------------------------------------------------
+
+
+def _score_row_or_404(score: models.Score | None) -> models.Score:
+    if score is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "pas de partition — lancer une analyse")
+    return score
+
+
+def _summary_of(settings: Settings, score: models.Score) -> dict[str, object]:
+    import json as _json
+
+    with _blobs(settings).open(score.json_hash) as handle:
+        return _json.load(handle)  # type: ignore[no-any-return]
+
+
+@router.get("/tracks/{track_id}/chords")
+async def track_chords(
+    track_id: uuid.UUID,
+    request: Request,
+    user: Annotated[CurrentUser, Depends(current_user)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, object]:
+    """Grille d'accords lettrée + tonalité, extraites du résumé de partition."""
+    async with _sessions(request)() as session:
+        track = await _owned_track(session, track_id, user)
+        score = _score_row_or_404(
+            await session.scalar(select(models.Score).where(models.Score.track_id == track.id))
+        )
+    summary = _summary_of(settings, score)
+    return {"key": summary.get("key"), "chords": summary.get("chords", [])}
+
+
+@router.patch("/tracks/{track_id}/chords")
+async def patch_chords(
+    track_id: uuid.UUID,
+    body: ChordsIn,
+    request: Request,
+    user: Annotated[CurrentUser, Depends(current_user)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, object]:
+    """Corrections manuelles de la grille (SPEC §4.9 PATCH score) : les quatre
+    formats sont refabriqués depuis le `.orph` existant (timings bruts
+    préservés) et re-servis sous de nouvelles URLs signées."""
+    from orphee_transcribe.score_build import rebuild_with_chords
+    from orphee_transcribe.tonal import NO_CHORD_BASS, QUALITY_NAMES, ChordSegment
+
+    segments: list[ChordSegment] = []
+    for chord in body.chords:
+        if chord.quality not in QUALITY_NAMES:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                f"quality inconnue : {chord.quality!r} (attendu : {', '.join(QUALITY_NAMES)})",
+            )
+        if chord.end_tick <= chord.start_tick:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "end_tick <= start_tick")
+        segments.append(
+            ChordSegment(
+                start_tick=chord.start_tick,
+                end_tick=chord.end_tick,
+                root=0 if chord.quality == "N" else chord.root,
+                quality=chord.quality,
+                bass=NO_CHORD_BASS if chord.bass is None or chord.quality == "N" else chord.bass,
+                confidence=chord.confidence,
+            )
+        )
+
+    blobs = _blobs(settings)
+    async with _sessions(request)() as session:
+        track = await _owned_track(session, track_id, user)
+        score = _score_row_or_404(
+            await session.scalar(select(models.Score).where(models.Score.track_id == track.id))
+        )
+        with blobs.open(score.orph_hash) as handle:
+            orph_bytes = handle.read()
+
+        rebuilt = await run_in_threadpool(rebuild_with_chords, orph_bytes, segments)
+        score.orph_hash = blobs.put_bytes(rebuilt.orph)
+        score.musicxml_hash = blobs.put_bytes(rebuilt.musicxml)
+        score.midi_hash = blobs.put_bytes(rebuilt.midi)
+        score.json_hash = blobs.put_bytes(rebuilt.json_summary)
+        score.generator = "orphee.transcribe/0.1.0+edited"
+        await session.commit()
+        json_hash = score.json_hash
+
+    import json as _json
+
+    with blobs.open(json_hash) as handle:
+        summary = _json.load(handle)
+    log.info("chords_edited", track_id=str(track_id), chords=len(segments))
+    return {"key": summary.get("key"), "chords": summary.get("chords", [])}

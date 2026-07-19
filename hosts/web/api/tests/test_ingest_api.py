@@ -200,6 +200,41 @@ async def test_full_ingestion_flow(ingest_env: None, tone_mp3_bytes: bytes) -> N
             summary = (await client.get(score["urls"]["json"], headers={"Cookie": ""})).json()
             assert summary["ppq"] == 960 and summary["tracks"]
 
+            # M3 : la grille d'accords est exposée puis corrigeable (SPEC §4.4).
+            grid = (await client.get(f"/api/v1/tracks/{track_id}/chords")).json()
+            assert "chords" in grid and "key" in grid
+
+            bad = await client.patch(
+                f"/api/v1/tracks/{track_id}/chords",
+                json={"chords": [{"start_tick": 0, "end_tick": 960, "root": 0, "quality": "sus9"}]},
+            )
+            assert bad.status_code == 422
+
+            edited = await client.patch(
+                f"/api/v1/tracks/{track_id}/chords",
+                json={
+                    "chords": [
+                        {"start_tick": 0, "end_tick": 1920, "root": 0, "quality": "maj"},
+                        {
+                            "start_tick": 1920,
+                            "end_tick": 3840,
+                            "root": 9,
+                            "quality": "min7",
+                            "bass": 4,
+                        },
+                    ]
+                },
+            )
+            assert edited.status_code == 200, edited.text
+            assert [c["label"] for c in edited.json()["chords"]] == ["C", "Am7/E"]
+
+            # Les corrections persistent (les 4 formats ont été refabriqués).
+            regrid = (await client.get(f"/api/v1/tracks/{track_id}/chords")).json()
+            assert [c["label"] for c in regrid["chords"]] == ["C", "Am7/E"]
+            detail2 = (await client.get(f"/api/v1/tracks/{track_id}")).json()
+            orph2 = await client.get(detail2["score"]["urls"]["orph"], headers={"Cookie": ""})
+            assert orph2.status_code == 200 and orph2.content[4:8] == b"ORPH"
+
             # Seconde analyse : la séparation vient du cache (SPEC §4.9).
             second = await client.post(f"/api/v1/tracks/{track_id}/analyze")
             job2_id = second.json()["job_id"]

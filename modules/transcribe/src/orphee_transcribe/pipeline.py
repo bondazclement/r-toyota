@@ -157,14 +157,22 @@ from orphee_transcribe.engines import TranscriptionHints, transcriber_for  # noq
 from orphee_transcribe.quantize import quantize  # noqa: E402
 from orphee_transcribe.rhythm import BeatAnalysis, LibrosaBeatTracker, TempoMap  # noqa: E402
 from orphee_transcribe.score_build import BuiltScore, ScoreTrack, build_score  # noqa: E402
+from orphee_transcribe.tonal import (  # noqa: E402
+    ChordSegment,
+    KeyEstimate,
+    estimate_key,
+    make_chord_recognizer,
+)
 
-ANALYSIS_STEP_NAMES = ("decode", "separate", "rhythm", "transcribe", "quantize")
+ANALYSIS_STEP_NAMES = ("decode", "separate", "rhythm", "transcribe", "tonal", "quantize")
 
 
 @dataclass(frozen=True)
 class AnalysisResult:
     ingest: IngestResult
     beats: BeatAnalysis
+    key: KeyEstimate | None
+    chords: list[ChordSegment]
     score: BuiltScore
 
 
@@ -226,6 +234,19 @@ def run_analysis(
         raise
     progress(ProgressEvent("transcribe", "succeeded", 1000))
 
+    recognizer = make_chord_recognizer()
+    tonal_key = f"tonal/{ingest.pcm_hash}/{recognizer.name}-{recognizer.version}"
+    progress(ProgressEvent("tonal", "running", 0, cache_key=tonal_key))
+    key: KeyEstimate | None = None
+    chords: list[ChordSegment] = []
+    try:
+        key = estimate_key(pcm_path)
+        chords = recognizer.recognize(pcm_path, beats, key, bass_events=events_by_stem.get("bass"))
+    except Exception as exc:
+        progress(ProgressEvent("tonal", "failed", 0, message=str(exc)))
+        raise
+    progress(ProgressEvent("tonal", "succeeded", 1000, message=key.label, cache_key=tonal_key))
+
     progress(ProgressEvent("quantize", "running", 0))
     try:
         tempo_map = TempoMap(beats.beat_times_s)
@@ -233,10 +254,10 @@ def run_analysis(
             ScoreTrack(stem=kind, notes=quantize(events, tempo_map))
             for kind, events in events_by_stem.items()
         ]
-        score = build_score(tracks, tempo_map, beats.tempo_bpm, title or "Sans titre")
+        score = build_score(tracks, tempo_map, beats.tempo_bpm, title or "Sans titre", chords, key)
     except Exception as exc:
         progress(ProgressEvent("quantize", "failed", 0, message=str(exc)))
         raise
     progress(ProgressEvent("quantize", "succeeded", 1000))
 
-    return AnalysisResult(ingest=ingest, beats=beats, score=score)
+    return AnalysisResult(ingest=ingest, beats=beats, key=key, chords=chords, score=score)

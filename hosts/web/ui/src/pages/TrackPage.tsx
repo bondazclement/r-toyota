@@ -4,10 +4,12 @@ import { Link, useParams } from "react-router-dom";
 
 import { type StemKind, tracks } from "../api/client";
 import { AppShell } from "../components/AppShell";
+import { ChordGrid } from "../components/ChordGrid";
+import { EngravedScore } from "../components/EngravedScore";
 import { PipelineProgress } from "../components/PipelineProgress";
 import { StemPlayer } from "../components/StemPlayer";
 import { StemBadge } from "../components/stems";
-import { SectionTitle, TuningSpinner } from "../components/ui";
+import { Button, SectionTitle, TuningSpinner } from "../components/ui";
 
 export function TrackPage() {
   const { trackId = "" } = useParams();
@@ -23,6 +25,14 @@ export function TrackPage() {
 
   const [soloed, setSoloed] = useState<StemKind | null>(null);
   const [mutedKinds, setMutedKinds] = useState<Set<StemKind>>(new Set());
+  const [engraved, setEngraved] = useState(false);
+
+  const hasScore = Boolean(detail.data?.score);
+  const grid = useQuery({
+    queryKey: ["chords", trackId],
+    queryFn: () => tracks.chords(trackId),
+    enabled: hasScore,
+  });
 
   if (detail.isPending) {
     return (
@@ -118,9 +128,39 @@ export function TrackPage() {
               </a>
             ))}
           </div>
-          <p className="mt-3 text-xs text-faint">
-            Le rendu gravé (Verovio) et la grille d'accords arrivent au jalon M3.
-          </p>
+        </section>
+      )}
+
+      {track.score && (
+        <section className="mb-10">
+          <div className="mb-4">
+            <SectionTitle>Grille d'accords</SectionTitle>
+          </div>
+          {grid.isPending && <TuningSpinner label="Lecture de la grille…" />}
+          {grid.data && (
+            <ChordGrid trackId={trackId} musicKey={grid.data.key} chords={grid.data.chords} />
+          )}
+        </section>
+      )}
+
+      {track.score && (
+        <section className="mb-10">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <SectionTitle>Partition gravée</SectionTitle>
+            {!engraved && (
+              <Button variant="ghost" onClick={() => setEngraved(true)}>
+                Graver la partition
+              </Button>
+            )}
+          </div>
+          {engraved ? (
+            <EngravedScore musicxmlUrl={track.score.urls.musicxml} />
+          ) : (
+            <p className="text-xs text-faint">
+              Gravure Verovio dans le navigateur — le moteur (~7 Mo) n'est chargé qu'à la
+              demande.
+            </p>
+          )}
         </section>
       )}
 

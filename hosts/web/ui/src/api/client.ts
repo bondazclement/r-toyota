@@ -115,6 +115,56 @@ export interface TrackDetail extends Track {
   score: ScoreInfo | null;
 }
 
+/** Qualités d'accords — mêmes noms que l'enum ChordQuality de score.fbs. */
+export const CHORD_QUALITIES = [
+  "N",
+  "maj",
+  "min",
+  "dim",
+  "aug",
+  "sus2",
+  "sus4",
+  "7",
+  "maj7",
+  "min7",
+  "min7b5",
+  "6",
+  "min6",
+  "add9",
+] as const;
+export type ChordQuality = (typeof CHORD_QUALITIES)[number];
+
+export interface Chord {
+  start_tick: number;
+  end_tick: number;
+  root: number; // 0=C … 11=B
+  quality: ChordQuality;
+  bass: number | null; // inversion (`G/B`) ou null
+  confidence: number;
+  label: string; // notation lettrée : "Em", "G/B", "Cmaj7"
+}
+
+export interface KeyInfo {
+  tonic: number;
+  mode: number; // 0=majeur, 1=mineur
+  label: string;
+  confidence: number;
+}
+
+export interface ChordGridData {
+  key: KeyInfo | null;
+  chords: Chord[];
+}
+
+export interface ChordEdit {
+  start_tick: number;
+  end_tick: number;
+  root: number;
+  quality: ChordQuality;
+  bass?: number | null;
+  confidence?: number;
+}
+
 // --- Appels -----------------------------------------------------------------
 
 export const auth = {
@@ -144,6 +194,12 @@ export const tracks = {
   analyze: (trackId: string) =>
     api<{ job_id: string }>(`/tracks/${trackId}/analyze`, { method: "POST" }),
   stems: (trackId: string) => api<Stem[]>(`/tracks/${trackId}/stems`),
+  chords: (trackId: string) => api<ChordGridData>(`/tracks/${trackId}/chords`),
+  updateChords: (trackId: string, chords: ChordEdit[]) =>
+    api<ChordGridData>(`/tracks/${trackId}/chords`, {
+      method: "PATCH",
+      body: JSON.stringify({ chords }),
+    }),
 };
 
 export const jobs = {
