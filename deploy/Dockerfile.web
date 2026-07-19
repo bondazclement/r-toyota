@@ -3,14 +3,10 @@
 FROM debian:bookworm-slim AS flatc
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates git cmake g++ make && rm -rf /var/lib/apt/lists/*
-COPY contracts/toolchain/VERSION /toolchain-version
-RUN git clone --depth 1 --branch "v$(cat /toolchain-version)" \
-      https://github.com/google/flatbuffers.git /src \
- && cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release \
-      -DFLATBUFFERS_BUILD_TESTS=OFF -DFLATBUFFERS_BUILD_FLATLIB=OFF \
-      -DFLATBUFFERS_BUILD_FLATHASH=OFF -DFLATBUFFERS_INSTALL=OFF \
- && cmake --build /build --target flatc -j"$(nproc)" \
- && cp /build/flatc /usr/local/bin/flatc
+# Recette unique du flatc épinglé : contracts/toolchain/build-flatc.sh
+# (même script qu'en CI et en local — une seule source pour version et flags).
+COPY contracts/toolchain /toolchain
+RUN /toolchain/build-flatc.sh && cp /toolchain/dist/flatc /usr/local/bin/flatc
 
 FROM node:22-bookworm-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends python3 \

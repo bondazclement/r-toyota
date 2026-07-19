@@ -1,16 +1,17 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
 import { auth } from "../api/client";
-import { useAuthStore } from "../store/auth";
 
 export function ProjectsPage() {
   const navigate = useNavigate();
-  const email = useAuthStore((state) => state.email);
-  const setEmail = useAuthStore((state) => state.setEmail);
+  const queryClient = useQueryClient();
+  // L'utilisateur courant vient du cache de la requête `me` (posée par RequireAuth).
+  const { data: me } = useQuery({ queryKey: ["me"], queryFn: auth.me });
 
   const logout = async () => {
     await auth.logout();
-    setEmail(null);
+    queryClient.removeQueries({ queryKey: ["me"] });
     void navigate("/login");
   };
 
@@ -19,7 +20,7 @@ export function ProjectsPage() {
       <header className="mb-8 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-neutral-900">Projets</h1>
         <div className="flex items-center gap-4 text-sm text-neutral-600">
-          <span>{email}</span>
+          <span>{me?.email}</span>
           <button
             type="button"
             onClick={() => void logout()}

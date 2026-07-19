@@ -1,8 +1,10 @@
-"""Accès base de données : SQLAlchemy 2 async + PostgreSQL (SPEC §3.3)."""
+"""Accès base de données : SQLAlchemy 2 async + PostgreSQL (SPEC §3.3).
+
+La factory de sessions est posée dans `app.state.db_sessions` par le lifespan
+(main.py) ; les routes qui en ont besoin (M1+) la lisent depuis la requête.
+"""
 
 from __future__ import annotations
-
-from collections.abc import AsyncIterator
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -25,8 +27,3 @@ def create_engine(settings: Settings) -> AsyncEngine:
 
 def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
     return async_sessionmaker(engine, expire_on_commit=False)
-
-
-def session_dependency() -> AsyncIterator[AsyncSession]:
-    """Dépendance FastAPI ; remplacée par l'app au démarrage (voir main.py)."""
-    raise NotImplementedError("session factory non initialisée")

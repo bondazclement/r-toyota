@@ -35,7 +35,10 @@ _COMMENT_RE = re.compile(r"//[^\n]*")
 _ENUM_RE = re.compile(r"enum\s+(\w+)\s*:\s*(\w+)\s*\{([^}]*)\}", re.S)
 _STRUCT_RE = re.compile(r"struct\s+(\w+)\s*\{([^}]*)\}", re.S)
 _TABLE_RE = re.compile(r"table\s+(\w+)\s*\{([^}]*)\}", re.S)
-_FIELD_RE = re.compile(r"(\w+)\s*:\s*(\[?\w+\]?)\s*(?:\([^)]*\))?\s*;")
+# Capture aussi une éventuelle valeur par défaut (`x:uint8 = 5;`) : elle fait
+# partie du contrat (un changement de défaut change le comportement des
+# lecteurs) et sans elle le champ serait invisible du verrou.
+_FIELD_RE = re.compile(r"(\w+)\s*:\s*(\[?\w+\]?)\s*(?:=\s*([^;()\s]+))?\s*(?:\([^)]*\))?\s*;")
 _ENUM_MEMBER_RE = re.compile(r"(\w+)\s*=\s*(\d+)")
 _ROOT_RE = re.compile(r"root_type\s+(\w+)\s*;")
 _FILE_ID_RE = re.compile(r'file_identifier\s+"(\w+)"\s*;')
@@ -69,6 +72,11 @@ def snapshot() -> Model:
     }
 
 
+def _norm_fields(fields: list[list[str]]) -> list[list[str]]:
+    """Normalise un verrou d'ancien format (champs sans défaut capturé)."""
+    return [field + [""] * (3 - len(field)) for field in fields]
+
+
 def diff_illegal(locked: Model, current: Model) -> list[str]:
     """Retourne la liste des violations de compatibilité (vide = évolution légale)."""
     errors: list[str] = []
@@ -99,6 +107,7 @@ def diff_illegal(locked: Model, current: Model) -> list[str]:
 
         for name, lfields in lock["structs"].items():
             cfields = cur["structs"].get(name)
+            lfields = _norm_fields(lfields)
             if cfields != lfields:
                 errors.append(
                     f"{fname} : struct {name} modifiée — les structs sont figées "
@@ -107,6 +116,7 @@ def diff_illegal(locked: Model, current: Model) -> list[str]:
 
         for name, lfields in lock["tables"].items():
             cfields = cur["tables"].get(name)
+            lfields = _norm_fields(lfields)
             if cfields is None:
                 errors.append(f"{fname} : table {name} supprimée")
                 continue
@@ -117,7 +127,8 @@ def diff_illegal(locked: Model, current: Model) -> list[str]:
                 if cfields[i] != lfield:
                     errors.append(
                         f"{fname} : table {name} — champ #{i} {lfield[0]}:{lfield[1]} "
-                        f"→ {cfields[i][0]}:{cfields[i][1]} (renommage/renumérotation interdits)"
+                        f"→ {cfields[i][0]}:{cfields[i][1]} (renommage, renumérotation et "
+                        f"changement de défaut interdits)"
                     )
     return errors
 

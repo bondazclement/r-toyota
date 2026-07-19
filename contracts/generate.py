@@ -74,9 +74,15 @@ def run_flatc(flatc: Path, args: list[str]) -> None:
 def main() -> None:
     do_python = "--ts-only" not in sys.argv
     do_ts = "--python-only" not in sys.argv
-    missing = [s for s in SCHEMAS if not (SCHEMAS_DIR / s).is_file()]
-    if missing:
-        sys.exit(f"schémas manquants : {missing}")
+    # La liste SCHEMAS fixe l'ordre de génération mais doit couvrir exactement
+    # le répertoire : un .fbs ajouté sans mise à jour de la liste échoue ici.
+    actual = sorted(p.name for p in SCHEMAS_DIR.glob("*.fbs"))
+    if sorted(SCHEMAS) != actual:
+        sys.exit(
+            f"SCHEMAS désynchronisé du répertoire : liste={sorted(SCHEMAS)} vs "
+            f"répertoire={actual} — mettre à jour contracts/generate.py "
+            f"(et contracts/CMakeLists.txt, contracts/ts/src/index.ts)"
+        )
 
     flatc = find_flatc()
 

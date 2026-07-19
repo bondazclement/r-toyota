@@ -6,7 +6,6 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import auth, db
 from app.config import Settings, get_settings
@@ -19,17 +18,16 @@ API_PREFIX = "/api/v1"
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
+    if settings.env == "prod":
+        # Échec franc au démarrage plutôt que des 500 au premier login.
+        settings.require_secret()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        # La factory de sessions vit dans app.state ; les routes M1+ la
+        # consommeront (async with request.app.state.db_sessions() as session).
         engine = db.create_engine(settings)
-        session_factory = db.create_session_factory(engine)
-
-        async def _session() -> AsyncIterator[AsyncSession]:
-            async with session_factory() as session:
-                yield session
-
-        app.dependency_overrides[db.session_dependency] = _session
+        app.state.db_sessions = db.create_session_factory(engine)
         yield
         await engine.dispose()
 

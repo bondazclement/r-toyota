@@ -7,7 +7,17 @@
 #define ORPHC_H
 
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
+
+/* Invariants du format partagés entre compilation (compile.c) et validation
+ * (validate.c) — une seule définition pour éviter toute divergence. */
+#define ORPHC_FORMAT_VERSION 1
+#define ORPHC_PPQ            960
+#define ORPHC_MAX_BANK       16383
+#define ORPHC_MAX_PROGRAM    127
+/* Borne commune aux lecteurs : JS ne représente exactement que <= 2^53-1. */
+#define ORPHC_MAX_CREATED_UNIX ((int64_t)9007199254740991LL)
 
 /* compile.c — TOML miroir → binaire .orph (validé avant écriture). */
 int orphc_compile(const char *toml_path, const char *orph_path, char *err, size_t errlen);

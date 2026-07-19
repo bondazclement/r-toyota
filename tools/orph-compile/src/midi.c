@@ -71,7 +71,7 @@ static void put_vlq(chunk *c, uint32_t v) {
 /* --- Événements triés ---------------------------------------------------- */
 
 typedef struct midi_event {
-    uint32_t tick;
+    uint64_t tick; /* 64 bits : tick + duration ne peut pas boucler */
     uint8_t order; /* priorité à tick égal : off (0) avant on (1) */
     uint8_t status;
     uint8_t data1;
@@ -219,7 +219,7 @@ static int build_track(chunk *c, orphee_Track_table_t trk, char *err, size_t err
     for (size_t i = 0; i < nnotes; i++) {
         orphee_Note_struct_t note = orphee_Note_vec_at(notes, i);
         uint8_t ch = orphee_Note_channel(note);
-        uint32_t off_tick = orphee_Note_tick(note) + orphee_Note_duration(note);
+        uint64_t off_tick = (uint64_t)orphee_Note_tick(note) + orphee_Note_duration(note);
         events[k++] = (midi_event){.tick = orphee_Note_tick(note),
                                    .order = 1,
                                    .status = (uint8_t)(0x90 | ch),
@@ -268,9 +268,9 @@ static int build_track(chunk *c, orphee_Track_table_t trk, char *err, size_t err
 
     qsort(events, k, sizeof *events, event_cmp);
 
-    uint32_t last_tick = 0;
+    uint64_t last_tick = 0;
     for (size_t i = 0; i < k; i++) {
-        put_vlq(c, events[i].tick - last_tick);
+        put_vlq(c, (uint32_t)(events[i].tick - last_tick));
         last_tick = events[i].tick;
         put_u8(c, events[i].status);
         put_u8(c, events[i].data1);

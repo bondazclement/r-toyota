@@ -43,9 +43,10 @@ Les fixtures de `fixtures/` font foi ; référence complète :
 
 ### `[[track]]`
 
-`id` (unique, 0-65535), `name`, `kind` = `pitched` | `percussion` | `chord` |
-`automation`. Table optionnelle `[track.instrument]` : `id` (obligatoire), `program`
-(0-127, défaut 0), `bank` (0-16383, défaut 0).
+`id` (unique, 0-65535), `name` (optionnel), `kind` = `pitched` | `percussion` |
+`chord` | `automation`. Table optionnelle `[track.instrument]` : `id`
+(optionnel), `program` (0-127, défaut 0), `bank` (0-16383, défaut 0) — plages
+vérifiées aussi côté binaire par `--validate`.
 
 `[[track.note]]` — triées par tick croissant :
 
@@ -69,12 +70,20 @@ Les fixtures de `fixtures/` font foi ; référence complète :
 `tick`, `duration` > 0, `quality` ∈ `N`, `maj`, `min`, `dim`, `aug`, `sus2`, `sus4`,
 `7`, `maj7`, `min7`, `min7b5`, `6`, `min6`, `add9` ; `root` (lettre, obligatoire sauf
 `N`) ; `bass` (lettre, optionnel = pas d'inversion, noté `G/B`) ; `confidence` (défaut 255).
+Pour `N`, `root` et `bass` sont **interdits** (binaire : root = 0, bass = 255 exigés).
 
 ### `[[marker]]`, `[provenance]` (optionnels)
 
-- `marker` : `tick`, `label`.
-- `provenance` : `generator`, `generator_version`, `source_hash`, `created_unix`,
-  et `[[provenance.module]]` : `name`, `version`.
+- `marker` : `tick`, `label` (optionnel).
+- `provenance` : `generator`, `generator_version`, `source_hash`, `created_unix`
+  (≤ 2^53−1, pour rester exact chez les lecteurs JS), et
+  `[[provenance.module]]` : `name`, `version`.
+
+### Invariants supplémentaires vérifiés par `--validate`
+
+`tick + duration` ne déborde jamais `uint32` (notes et accords) ; toutes les
+valeurs d'enum sont dans leur plage ; le premier point de `key` (comme de
+`time_signature`) est au tick 0.
 
 ## Garanties round-trip
 

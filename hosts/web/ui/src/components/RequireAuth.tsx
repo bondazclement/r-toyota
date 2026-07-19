@@ -1,17 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
 import { ApiError, auth } from "../api/client";
-import { useAuthStore } from "../store/auth";
 
 export function RequireAuth() {
-  const setEmail = useAuthStore((state) => state.setEmail);
-  const { data, error, isPending } = useQuery({ queryKey: ["me"], queryFn: auth.me });
-
-  useEffect(() => {
-    if (data) setEmail(data.email);
-  }, [data, setEmail]);
+  const { error, isPending } = useQuery({ queryKey: ["me"], queryFn: auth.me });
 
   if (isPending) {
     return <p className="p-8 text-neutral-500">Chargement…</p>;

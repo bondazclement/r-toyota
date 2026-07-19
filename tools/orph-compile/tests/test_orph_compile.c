@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "flatcc/flatcc_builder.h"
+#include "score_builder.h"
 #include "score_reader.h"
 
 #define FIX(name) ORPHC_FIXTURES_DIR "/" name
@@ -157,6 +159,143 @@ static void test_rejects_invalid(void) {
     /* fichier non FlatBuffers */
     write_text("t_bad.orph", "ceci n'est pas un orph");
     CHECK_EQ_INT(orphc_validate_file("t_bad.orph", err, sizeof err), -1);
+
+    /* tableau TOML inline au lieu de [[...]] : erreur propre, pas de crash */
+    write_text("t_bad6.toml", "[score]\nformat_version = 1\nppq = 960\n"
+                              "[[tempo]]\ntick = 0\nmicros_per_quarter = 500000\n"
+                              "[[track]]\nid = 0\nname = \"x\"\nkind = \"pitched\"\n"
+                              "note = [1, 2]\n");
+    CHECK_EQ_INT(orphc_compile("t_bad6.toml", "t_bad6.orph", err, sizeof err), -1);
+}
+
+/* Construit un buffer Score forgé (hors orph-compile) pour tester la
+ * validation sur des valeurs que le compilateur TOML ne peut pas produire. */
+typedef struct forged {
+    uint32_t note_tick, note_duration;
+    uint8_t note_articulation;
+    uint8_t track_kind;
+    uint16_t bank;
+    uint8_t chord_quality, chord_root;
+    uint32_t first_key_tick;
+    int with_track_name;
+} forged;
+
+static void *build_forged(const forged *f, size_t *out_size) {
+    flatcc_builder_t b;
+    flatcc_builder_init(&b);
+    flatcc_builder_start_buffer(&b, orphee_Score_file_identifier, 0, 0);
+
+    orphee_TempoPoint_vec_start(&b);
+    orphee_TempoPoint_vec_push_create(&b, 0, 500000);
+    orphee_TempoPoint_vec_ref_t tempo = orphee_TempoPoint_vec_end(&b);
+
+    orphee_KeyPoint_vec_start(&b);
+    orphee_KeyPoint_vec_push_create(&b, f->first_key_tick, 0, 0);
+    orphee_KeyPoint_vec_ref_t keys = orphee_KeyPoint_vec_end(&b);
+
+    flatbuffers_string_ref_t name =
+        f->with_track_name ? flatbuffers_string_create_str(&b, "Nommée") : 0;
+    orphee_InstrumentRef_start(&b);
+    orphee_InstrumentRef_bank_add(&b, f->bank);
+    orphee_InstrumentRef_ref_t iref = orphee_InstrumentRef_end(&b);
+
+    orphee_Note_vec_start(&b);
+    orphee_Note_vec_push_create(&b, f->note_tick, f->note_duration, 60, 100, 0,
+                                f->note_articulation, 0, 255);
+    orphee_Note_vec_ref_t notes = orphee_Note_vec_end(&b);
+
+    orphee_Track_start(&b);
+    orphee_Track_id_add(&b, 0);
+    if (name != 0) {
+        orphee_Track_name_add(&b, name);
+    }
+    orphee_Track_kind_add(&b, f->track_kind);
+    orphee_Track_instrument_binding_add(&b, iref);
+    orphee_Track_notes_add(&b, notes);
+    orphee_Track_ref_t track = orphee_Track_end(&b);
+    orphee_Track_vec_start(&b);
+    orphee_Track_vec_push(&b, track);
+    orphee_Track_vec_ref_t tracks = orphee_Track_vec_end(&b);
+
+    orphee_ChordEvent_vec_start(&b);
+    orphee_ChordEvent_vec_push_create(&b, 0, 960, f->chord_root, f->chord_quality, 255, 255);
+    orphee_ChordEvent_vec_ref_t chords = orphee_ChordEvent_vec_end(&b);
+
+    orphee_Score_start(&b);
+    orphee_Score_format_version_add(&b, 1);
+    orphee_Score_ppq_add(&b, 960);
+    orphee_Score_tempo_map_add(&b, tempo);
+    orphee_Score_key_map_add(&b, keys);
+    orphee_Score_tracks_add(&b, tracks);
+    orphee_Score_chords_add(&b, chords);
+    flatcc_builder_end_buffer(&b, orphee_Score_end(&b));
+
+    void *buf = flatcc_builder_finalize_buffer(&b, out_size);
+    flatcc_builder_clear(&b);
+    return buf;
+}
+
+static const forged forged_valid = {.note_tick = 0,
+                                    .note_duration = 960,
+                                    .note_articulation = 0,
+                                    .track_kind = 0,
+                                    .bank = 42,
+                                    .chord_quality = 1,
+                                    .chord_root = 0,
+                                    .first_key_tick = 0,
+                                    .with_track_name = 1};
+
+static void test_validate_forged_buffers(void) {
+    size_t size = 0;
+    void *buf = build_forged(&forged_valid, &size);
+    CHECK_EQ_INT(orphc_validate_buffer(buf, size, err, sizeof err), 0);
+    free(buf);
+
+    struct case_t {
+        const char *label;
+        forged f;
+    } cases[] = {
+        {"articulation hors plage", forged_valid},
+        {"kind de piste hors plage", forged_valid},
+        {"bank > 16383", forged_valid},
+        {"quality hors plage", forged_valid},
+        {"root avec quality N", forged_valid},
+        {"tick+duration déborde uint32", forged_valid},
+        {"premier key hors tick 0", forged_valid},
+    };
+    cases[0].f.note_articulation = 9;
+    cases[1].f.track_kind = 200;
+    cases[2].f.bank = 65535;
+    cases[3].f.chord_quality = 14;
+    cases[4].f.chord_quality = 0; /* N */
+    cases[4].f.chord_root = 7;
+    cases[5].f.note_tick = 4294967290u;
+    cases[5].f.note_duration = 100;
+    cases[6].f.first_key_tick = 960;
+
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        buf = build_forged(&cases[i].f, &size);
+        harness_current = cases[i].label;
+        CHECK_EQ_INT(orphc_validate_buffer(buf, size, err, sizeof err), -1);
+        free(buf);
+    }
+}
+
+/* Une piste sans nom est valide (schéma) : la décompilation puis recompilation
+ * doit redonner le même binaire — garantie round-trip pour les producteurs
+ * externes (builders Python/TS). */
+static void test_roundtrip_optional_name(void) {
+    forged f = forged_valid;
+    f.with_track_name = 0;
+    size_t size = 0;
+    void *buf = build_forged(&f, &size);
+    CHECK_EQ_INT(orphc_validate_buffer(buf, size, err, sizeof err), 0);
+    CHECK_EQ_INT(orphc_write_file("t_noname.orph", buf, size, err, sizeof err), 0);
+    free(buf);
+
+    CHECK_EQ_INT(orphc_decompile("t_noname.orph", "t_noname.toml", err, sizeof err), 0);
+    CHECK_EQ_INT(orphc_compile("t_noname.toml", "t_noname2.orph", err, sizeof err), 0);
+    CHECK_EQ_INT(orphc_validate_file("t_noname2.orph", err, sizeof err), 0);
 }
 
 static void test_midi_export(void) {
@@ -209,6 +348,8 @@ int main(void) {
     RUN_TEST(test_compile_full);
     RUN_TEST(test_roundtrip_byte_identical);
     RUN_TEST(test_rejects_invalid);
+    RUN_TEST(test_validate_forged_buffers);
+    RUN_TEST(test_roundtrip_optional_name);
     RUN_TEST(test_midi_export);
     RUN_TEST(test_profile_mcu);
     return harness_exit_code("tools/test_orph_compile");

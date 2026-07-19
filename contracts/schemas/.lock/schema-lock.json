@@ -9,83 +9,102 @@
         "AudioAsset": [
           [
             "blob_hash",
-            "string"
+            "string",
+            ""
           ],
           [
             "pcm_hash",
-            "string"
+            "string",
+            ""
           ],
           [
             "codec",
-            "string"
+            "string",
+            ""
           ],
           [
             "container",
-            "string"
+            "string",
+            ""
           ],
           [
             "duration_us",
-            "uint64"
+            "uint64",
+            ""
           ],
           [
             "sample_rate",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "channels",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "source_channels",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "lufs_centi",
-            "int16"
+            "int16",
+            ""
           ],
           [
             "title",
-            "string"
+            "string",
+            ""
           ],
           [
             "artist",
-            "string"
+            "string",
+            ""
           ]
         ],
         "Stem": [
           [
             "kind",
-            "StemKind"
+            "StemKind",
+            ""
           ],
           [
             "blob_hash",
-            "string"
+            "string",
+            ""
           ],
           [
             "present",
-            "bool"
+            "bool",
+            ""
           ],
           [
             "rms_centi_dbfs",
-            "int16"
+            "int16",
+            ""
           ]
         ],
         "StemSet": [
           [
             "asset_pcm_hash",
-            "string"
+            "string",
+            ""
           ],
           [
             "separator",
-            "string"
+            "string",
+            ""
           ],
           [
             "separator_version",
-            "string"
+            "string",
+            ""
           ],
           [
             "stems",
-            "[Stem]"
+            "[Stem]",
+            ""
           ]
         ]
       }
@@ -119,27 +138,33 @@
         "Event": [
           [
             "seq",
-            "uint64"
+            "uint64",
+            ""
           ],
           [
             "topic",
-            "string"
+            "string",
+            ""
           ],
           [
             "source_module",
-            "string"
+            "string",
+            ""
           ],
           [
             "ts_unix_us",
-            "uint64"
+            "uint64",
+            ""
           ],
           [
             "payload_type",
-            "string"
+            "string",
+            ""
           ],
           [
             "payload",
-            "[ubyte]"
+            "[ubyte]",
+            ""
           ]
         ]
       }
@@ -179,135 +204,166 @@
         "Envelope": [
           [
             "attack_ms",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "decay_ms",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "sustain_q15",
-            "uint16"
+            "uint16",
+            ""
           ],
           [
             "release_ms",
-            "uint32"
+            "uint32",
+            ""
           ]
         ],
         "Instrument": [
           [
             "format_version",
-            "uint16"
+            "uint16",
+            ""
           ],
           [
             "id",
-            "string"
+            "string",
+            ""
           ],
           [
             "name",
-            "string"
+            "string",
+            ""
           ],
           [
             "family",
-            "string"
+            "string",
+            ""
           ],
           [
             "license",
-            "string"
+            "string",
+            ""
           ],
           [
             "engine",
-            "EngineKind"
+            "EngineKind",
+            ""
           ],
           [
             "layers",
-            "[Layer]"
+            "[Layer]",
+            ""
           ],
           [
             "envelope",
-            "Envelope"
+            "Envelope",
+            ""
           ],
           [
             "profiles",
-            "[Profile]"
+            "[Profile]",
+            ""
           ]
         ],
         "Layer": [
           [
             "vel_lo",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "vel_hi",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "round_robin",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "zones",
-            "[Zone]"
+            "[Zone]",
+            ""
           ]
         ],
         "Profile": [
           [
             "name",
-            "string"
+            "string",
+            ""
           ],
           [
             "max_layers",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "sample_rate",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "sample_format",
-            "SampleFormat"
+            "SampleFormat",
+            ""
           ],
           [
             "round_robin",
-            "bool"
+            "bool",
+            ""
           ]
         ],
         "Zone": [
           [
             "key_lo",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "key_hi",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "root_key",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "sample",
-            "string"
+            "string",
+            ""
           ],
           [
             "loop_start",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "loop_end",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "loop_mode",
-            "LoopMode"
+            "LoopMode",
+            ""
           ],
           [
             "fine_tune_cents",
-            "int16"
+            "int16",
+            ""
           ],
           [
             "gain_centi_db",
-            "int16"
+            "int16",
+            ""
           ]
         ]
       }
@@ -332,53 +388,65 @@
         "Job": [
           [
             "id",
-            "string"
+            "string",
+            ""
           ],
           [
             "kind",
-            "string"
+            "string",
+            ""
           ],
           [
             "state",
-            "JobState"
+            "JobState",
+            ""
           ],
           [
             "steps",
-            "[JobStep]"
+            "[JobStep]",
+            ""
           ],
           [
             "created_unix_us",
-            "uint64"
+            "uint64",
+            ""
           ],
           [
             "updated_unix_us",
-            "uint64"
+            "uint64",
+            ""
           ]
         ],
         "JobStep": [
           [
             "name",
-            "string"
+            "string",
+            ""
           ],
           [
             "state",
-            "JobState"
+            "JobState",
+            ""
           ],
           [
             "progress_permille",
-            "uint16"
+            "uint16",
+            ""
           ],
           [
             "message",
-            "string"
+            "string",
+            ""
           ],
           [
             "cache_key",
-            "string"
+            "string",
+            ""
           ],
           [
             "cached",
-            "bool"
+            "bool",
+            ""
           ]
         ]
       }
@@ -392,59 +460,72 @@
         "InstrumentMatch": [
           [
             "instrument_id",
-            "string"
+            "string",
+            ""
           ],
           [
             "name",
-            "string"
+            "string",
+            ""
           ],
           [
             "library",
-            "string"
+            "string",
+            ""
           ],
           [
             "family",
-            "string"
+            "string",
+            ""
           ],
           [
             "score",
-            "float"
+            "float",
+            ""
           ],
           [
             "explanations",
-            "[MatchExplanation]"
+            "[MatchExplanation]",
+            ""
           ],
           [
             "preview_url",
-            "string"
+            "string",
+            ""
           ]
         ],
         "InstrumentMatchSet": [
           [
             "track_id",
-            "uint16"
+            "uint16",
+            ""
           ],
           [
             "stem",
-            "StemKind"
+            "StemKind",
+            ""
           ],
           [
             "matches",
-            "[InstrumentMatch]"
+            "[InstrumentMatch]",
+            ""
           ]
         ],
         "MatchExplanation": [
           [
             "descriptor",
-            "string"
+            "string",
+            ""
           ],
           [
             "weight",
-            "float"
+            "float",
+            ""
           ],
           [
             "text",
-            "string"
+            "string",
+            ""
           ]
         ]
       }
@@ -515,117 +596,143 @@
         "ChordEvent": [
           [
             "tick",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "duration",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "root",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "quality",
-            "ChordQuality"
+            "ChordQuality",
+            ""
           ],
           [
             "bass",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "confidence",
-            "uint8"
+            "uint8",
+            ""
           ]
         ],
         "ControlPoint": [
           [
             "tick",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "kind",
-            "ControlKind"
+            "ControlKind",
+            ""
           ],
           [
             "number",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "value",
-            "uint16"
+            "uint16",
+            ""
           ]
         ],
         "KeyPoint": [
           [
             "tick",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "tonic",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "mode",
-            "KeyMode"
+            "KeyMode",
+            ""
           ]
         ],
         "Note": [
           [
             "tick",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "duration",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "pitch",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "velocity",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "channel",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "articulation",
-            "Articulation"
+            "Articulation",
+            ""
           ],
           [
             "raw_onset_us",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "confidence",
-            "uint8"
+            "uint8",
+            ""
           ]
         ],
         "TempoPoint": [
           [
             "tick",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "micros_per_quarter",
-            "uint32"
+            "uint32",
+            ""
           ]
         ],
         "TimeSigPoint": [
           [
             "tick",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "numerator",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "denominator",
-            "uint8"
+            "uint8",
+            ""
           ]
         ]
       },
@@ -633,125 +740,153 @@
         "InstrumentRef": [
           [
             "id",
-            "string"
+            "string",
+            ""
           ],
           [
             "program",
-            "uint8"
+            "uint8",
+            ""
           ],
           [
             "bank",
-            "uint16"
+            "uint16",
+            ""
           ]
         ],
         "Marker": [
           [
             "tick",
-            "uint32"
+            "uint32",
+            ""
           ],
           [
             "label",
-            "string"
+            "string",
+            ""
           ]
         ],
         "ModuleVersion": [
           [
             "name",
-            "string"
+            "string",
+            ""
           ],
           [
             "version",
-            "string"
+            "string",
+            ""
           ]
         ],
         "Provenance": [
           [
             "generator",
-            "string"
+            "string",
+            ""
           ],
           [
             "generator_version",
-            "string"
+            "string",
+            ""
           ],
           [
             "source_hash",
-            "string"
+            "string",
+            ""
           ],
           [
             "created_unix",
-            "uint64"
+            "uint64",
+            ""
           ],
           [
             "modules",
-            "[ModuleVersion]"
+            "[ModuleVersion]",
+            ""
           ]
         ],
         "Score": [
           [
             "format_version",
-            "uint16"
+            "uint16",
+            ""
           ],
           [
             "ppq",
-            "uint16"
+            "uint16",
+            ""
           ],
           [
             "title",
-            "string"
+            "string",
+            ""
           ],
           [
             "tempo_map",
-            "[TempoPoint]"
+            "[TempoPoint]",
+            ""
           ],
           [
             "time_sig_map",
-            "[TimeSigPoint]"
+            "[TimeSigPoint]",
+            ""
           ],
           [
             "key_map",
-            "[KeyPoint]"
+            "[KeyPoint]",
+            ""
           ],
           [
             "tracks",
-            "[Track]"
+            "[Track]",
+            ""
           ],
           [
             "chords",
-            "[ChordEvent]"
+            "[ChordEvent]",
+            ""
           ],
           [
             "markers",
-            "[Marker]"
+            "[Marker]",
+            ""
           ],
           [
             "provenance",
-            "Provenance"
+            "Provenance",
+            ""
           ]
         ],
         "Track": [
           [
             "id",
-            "uint16"
+            "uint16",
+            ""
           ],
           [
             "name",
-            "string"
+            "string",
+            ""
           ],
           [
             "kind",
-            "TrackKind"
+            "TrackKind",
+            ""
           ],
           [
             "instrument_binding",
-            "InstrumentRef"
+            "InstrumentRef",
+            ""
           ],
           [
             "notes",
-            "[Note]"
+            "[Note]",
+            ""
           ],
           [
             "controls",
-            "[ControlPoint]"
+            "[ControlPoint]",
+            ""
           ]
         ]
       }

@@ -60,6 +60,8 @@ jobs:
   core-build-matrix:
     # Verrou de portabilité (SPEC §14.5) : le noyau compile sur les 4 chaînes
     # en -Wall -Wextra -Wpedantic -Werror. Rapport taille/RAM en artefact.
+    # Les branches natives construisent tout l'arbre C et exécutent ctest
+    # (elles tiennent lieu de job core-tests).
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -68,22 +70,35 @@ jobs:
           - name: gcc-x86_64
             setup: ""
             configure: cmake -B build-ci
+            native: true
           - name: clang-x86_64
             setup: ""
             configure: CC=clang cmake -B build-ci
+            native: true
           - name: aarch64-linux
             setup: gcc-aarch64-linux-gnu
             configure: cmake -B build-ci -DCMAKE_TOOLCHAIN_FILE=core/cmake/aarch64-linux-gnu.cmake
+            native: false
           - name: arm-none-eabi
             setup: gcc-arm-none-eabi
             configure: cmake -B build-ci -DCMAKE_TOOLCHAIN_FILE=core/cmake/arm-none-eabi.cmake
+            native: false
     steps:
       - uses: actions/checkout@v4
       - name: Cross-compilateur
         if: matrix.setup != ''
         run: sudo apt-get update && sudo apt-get install -y ${{ matrix.setup }}
       - run: ${{ matrix.configure }}
-      - run: cmake --build build-ci --target orphee_core -j"$(nproc)"
+      - name: Build (noyau seul en croisé, arbre complet en natif)
+        run: |
+          if [ "${{ matrix.native }}" = "true" ]; then
+            cmake --build build-ci -j"$(nproc)"
+          else
+            cmake --build build-ci --target orphee_core -j"$(nproc)"
+          fi
+      - name: Tests C
+        if: matrix.native == true
+        run: ctest --test-dir build-ci --output-on-failure
       - name: Rapport taille binaire / RAM statique
         run: |
           SIZE_TOOL=size
@@ -94,14 +109,6 @@ jobs:
         with:
           name: size-report-${{ matrix.name }}
           path: size-report-${{ matrix.name }}.txt
-
-  core-tests:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: cmake -B build-ci
-      - run: cmake --build build-ci -j"$(nproc)"
-      - run: ctest --test-dir build-ci --output-on-failure
 
   python-tests:
     runs-on: ubuntu-24.04

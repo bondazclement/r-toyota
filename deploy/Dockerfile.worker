@@ -6,14 +6,10 @@
 FROM debian:bookworm-slim AS flatc
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates git cmake g++ make && rm -rf /var/lib/apt/lists/*
-COPY contracts/toolchain/VERSION /toolchain-version
-RUN git clone --depth 1 --branch "v$(cat /toolchain-version)" \
-      https://github.com/google/flatbuffers.git /src \
- && cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release \
-      -DFLATBUFFERS_BUILD_TESTS=OFF -DFLATBUFFERS_BUILD_FLATLIB=OFF \
-      -DFLATBUFFERS_BUILD_FLATHASH=OFF -DFLATBUFFERS_INSTALL=OFF \
- && cmake --build /build --target flatc -j"$(nproc)" \
- && cp /build/flatc /usr/local/bin/flatc
+# Recette unique du flatc épinglé : contracts/toolchain/build-flatc.sh
+# (même script qu'en CI et en local — une seule source pour version et flags).
+COPY contracts/toolchain /toolchain
+RUN /toolchain/build-flatc.sh && cp /toolchain/dist/flatc /usr/local/bin/flatc
 
 FROM python:3.12-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
@@ -37,5 +33,7 @@ RUN python3 contracts/generate.py --python-only \
  && rm -rf /root/.cache
 
 ENV PATH="/opt/orphee/.venv/bin:$PATH"
-# Placeholder M0 : remplacé par `rq worker` au jalon M1 (WP1.3).
-CMD ["python", "-c", "print('worker Orphée : la file RQ arrive au jalon M1 (voir PLAN.md WP1.3)')"]
+# Placeholder M0 : échec franc et visible (crash-loop assumé) plutôt qu'un
+# processus qui « réussit » en silence. Remplacé par `rq worker` au jalon M1
+# (PLAN WP1.3) — le service compose reste derrière le profil m1 d'ici là.
+CMD ["sh", "-c", "echo 'worker Orphée non implémenté (jalon M1, PLAN.md WP1.3)' >&2; exit 1"]

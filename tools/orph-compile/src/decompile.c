@@ -45,7 +45,9 @@ static void print_toml_string(FILE *out, const char *s) {
 
 static void print_str_kv(FILE *out, const char *key, const char *value) {
     fprintf(out, "%s = ", key);
-    print_toml_string(out, value);
+    /* Les enums sont bornées par orphc_validate_buffer avant décompilation ;
+     * garde défensive pour ne jamais déréférencer NULL sur entrée hostile. */
+    print_toml_string(out, value != NULL ? value : "?");
     fputc('\n', out);
 }
 

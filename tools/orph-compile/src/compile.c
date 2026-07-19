@@ -114,12 +114,27 @@ static uint8_t opt_enum(ctx *c, toml_table_t *t, const char *key, int (*from_nam
 
 /* --- Construction des sections ------------------------------------------ */
 
-static flatbuffers_string_ref_t build_opt_str_ref(flatcc_builder_t *b, char *owned) {
+/* Élément i d'un tableau de tables ; NULL + erreur si l'élément n'est pas une
+ * table (ex. `note = [1, 2]` au lieu de [[track.note]]). */
+static toml_table_t *elem_table(ctx *c, toml_array_t *arr, int i, const char *what) {
+    toml_table_t *t = toml_table_at(arr, i);
+    if (t == NULL) {
+        failf(c, "[[%s]] #%d : une table TOML est attendue (syntaxe [[%s]])", what, i, what);
+    }
+    return t;
+}
+
+/* Réf de chaîne : 0 = champ absent ; un échec du builder est distingué de
+ * l'absence (une réf nulle pour une chaîne fournie = erreur franche). */
+static flatbuffers_string_ref_t build_opt_str_ref(ctx *c, flatcc_builder_t *b, char *owned) {
     if (owned == NULL) {
         return 0;
     }
     flatbuffers_string_ref_t ref = flatbuffers_string_create_str(b, owned);
     free(owned);
+    if (ref == 0) {
+        failf(c, "échec du builder FlatBuffers (mémoire insuffisante ?)");
+    }
     return ref;
 }
 
@@ -133,7 +148,10 @@ static orphee_TempoPoint_vec_ref_t build_tempo_map(ctx *c, flatcc_builder_t *b,
     }
     orphee_TempoPoint_vec_start(b);
     for (int i = 0; i < n && !c->failed; i++) {
-        toml_table_t *t = toml_table_at(arr, i);
+        toml_table_t *t = elem_table(c, arr, i, "tempo");
+        if (t == NULL) {
+            break;
+        }
         char where[48];
         snprintf(where, sizeof where, "[[tempo]] #%d", i);
         uint32_t tick = (uint32_t)req_int(c, t, "tick", 0, UINT32_MAX, where);
@@ -173,7 +191,10 @@ static orphee_TimeSigPoint_vec_ref_t build_time_sigs(ctx *c, flatcc_builder_t *b
     }
     orphee_TimeSigPoint_vec_start(b);
     for (int i = 0; i < n && !c->failed; i++) {
-        toml_table_t *t = toml_table_at(arr, i);
+        toml_table_t *t = elem_table(c, arr, i, "time_signature");
+        if (t == NULL) {
+            break;
+        }
         char where[48];
         snprintf(where, sizeof where, "[[time_signature]] #%d", i);
         uint32_t tick = (uint32_t)req_int(c, t, "tick", 0, UINT32_MAX, where);
@@ -192,7 +213,10 @@ static orphee_KeyPoint_vec_ref_t build_keys(ctx *c, flatcc_builder_t *b, toml_ta
     }
     orphee_KeyPoint_vec_start(b);
     for (int i = 0; i < n && !c->failed; i++) {
-        toml_table_t *t = toml_table_at(arr, i);
+        toml_table_t *t = elem_table(c, arr, i, "key");
+        if (t == NULL) {
+            break;
+        }
         char where[48];
         snprintf(where, sizeof where, "[[key]] #%d", i);
         uint32_t tick = (uint32_t)req_int(c, t, "tick", 0, UINT32_MAX, where);
@@ -212,7 +236,10 @@ static orphee_Note_vec_ref_t build_notes(ctx *c, flatcc_builder_t *b, toml_table
     }
     orphee_Note_vec_start(b);
     for (int i = 0; i < n && !c->failed; i++) {
-        toml_table_t *t = toml_table_at(arr, i);
+        toml_table_t *t = elem_table(c, arr, i, "track.note");
+        if (t == NULL) {
+            break;
+        }
         char where[64];
         snprintf(where, sizeof where, "[[track]] #%d [[note]] #%d", track_index, i);
         uint32_t tick = (uint32_t)req_int(c, t, "tick", 0, UINT32_MAX, where);
@@ -239,7 +266,10 @@ static orphee_ControlPoint_vec_ref_t build_controls(ctx *c, flatcc_builder_t *b,
     }
     orphee_ControlPoint_vec_start(b);
     for (int i = 0; i < n && !c->failed; i++) {
-        toml_table_t *t = toml_table_at(arr, i);
+        toml_table_t *t = elem_table(c, arr, i, "track.control");
+        if (t == NULL) {
+            break;
+        }
         char where[64];
         snprintf(where, sizeof where, "[[track]] #%d [[control]] #%d", track_index, i);
         uint32_t tick = (uint32_t)req_int(c, t, "tick", 0, UINT32_MAX, where);
@@ -259,19 +289,23 @@ static orphee_Track_ref_t build_track(ctx *c, flatcc_builder_t *b, toml_table_t 
     char where[48];
     snprintf(where, sizeof where, "[[track]] #%d", index);
     uint16_t id = (uint16_t)req_int(c, trk, "id", 0, UINT16_MAX, where);
-    flatbuffers_string_ref_t name = build_opt_str_ref(b, req_str(c, trk, "name", where));
+    flatbuffers_string_ref_t name = build_opt_str_ref(c, b, opt_str(c, trk, "name", where));
     uint8_t kind = req_enum(c, trk, "kind", orphc_track_kind_from_name, where);
 
     orphee_InstrumentRef_ref_t iref = 0;
     toml_table_t *inst = toml_table_in(trk, "instrument");
     if (inst != NULL) {
         flatbuffers_string_ref_t iid =
-            build_opt_str_ref(b, req_str(c, inst, "id", "[track.instrument]"));
-        uint8_t program = (uint8_t)opt_int(c, inst, "program", 0, 127, 0, "[track.instrument]");
-        uint16_t bank = (uint16_t)opt_int(c, inst, "bank", 0, 16383, 0, "[track.instrument]");
+            build_opt_str_ref(c, b, opt_str(c, inst, "id", "[track.instrument]"));
+        uint8_t program =
+            (uint8_t)opt_int(c, inst, "program", 0, ORPHC_MAX_PROGRAM, 0, "[track.instrument]");
+        uint16_t bank =
+            (uint16_t)opt_int(c, inst, "bank", 0, ORPHC_MAX_BANK, 0, "[track.instrument]");
         if (!c->failed) {
             orphee_InstrumentRef_start(b);
-            orphee_InstrumentRef_id_add(b, iid);
+            if (iid != 0) {
+                orphee_InstrumentRef_id_add(b, iid);
+            }
             orphee_InstrumentRef_program_add(b, program);
             orphee_InstrumentRef_bank_add(b, bank);
             iref = orphee_InstrumentRef_end(b);
@@ -313,7 +347,11 @@ static orphee_Track_vec_ref_t build_tracks(ctx *c, flatcc_builder_t *b, toml_tab
         return 0;
     }
     for (int i = 0; i < n && !c->failed; i++) {
-        refs[i] = build_track(c, b, toml_table_at(arr, i), i);
+        toml_table_t *trk = elem_table(c, arr, i, "track");
+        if (trk == NULL) {
+            break;
+        }
+        refs[i] = build_track(c, b, trk, i);
     }
     orphee_Track_vec_ref_t out = 0;
     if (!c->failed) {
@@ -335,7 +373,10 @@ static orphee_ChordEvent_vec_ref_t build_chords(ctx *c, flatcc_builder_t *b, tom
     }
     orphee_ChordEvent_vec_start(b);
     for (int i = 0; i < n && !c->failed; i++) {
-        toml_table_t *t = toml_table_at(arr, i);
+        toml_table_t *t = elem_table(c, arr, i, "chord");
+        if (t == NULL) {
+            break;
+        }
         char where[48];
         snprintf(where, sizeof where, "[[chord]] #%d", i);
         uint32_t tick = (uint32_t)req_int(c, t, "tick", 0, UINT32_MAX, where);
@@ -369,15 +410,20 @@ static orphee_Marker_vec_ref_t build_markers(ctx *c, flatcc_builder_t *b, toml_t
         return 0;
     }
     for (int i = 0; i < n && !c->failed; i++) {
-        toml_table_t *t = toml_table_at(arr, i);
+        toml_table_t *t = elem_table(c, arr, i, "marker");
+        if (t == NULL) {
+            break;
+        }
         char where[48];
         snprintf(where, sizeof where, "[[marker]] #%d", i);
         uint32_t tick = (uint32_t)req_int(c, t, "tick", 0, UINT32_MAX, where);
-        flatbuffers_string_ref_t label = build_opt_str_ref(b, req_str(c, t, "label", where));
+        flatbuffers_string_ref_t label = build_opt_str_ref(c, b, opt_str(c, t, "label", where));
         if (!c->failed) {
             orphee_Marker_start(b);
             orphee_Marker_tick_add(b, tick);
-            orphee_Marker_label_add(b, label);
+            if (label != 0) {
+                orphee_Marker_label_add(b, label);
+            }
             refs[i] = orphee_Marker_end(b);
         }
     }
@@ -399,11 +445,14 @@ static orphee_Provenance_ref_t build_provenance(ctx *c, flatcc_builder_t *b, tom
         return 0;
     }
     const char *where = "[provenance]";
-    flatbuffers_string_ref_t generator = build_opt_str_ref(b, opt_str(c, prov, "generator", where));
+    flatbuffers_string_ref_t generator =
+        build_opt_str_ref(c, b, opt_str(c, prov, "generator", where));
     flatbuffers_string_ref_t version =
-        build_opt_str_ref(b, opt_str(c, prov, "generator_version", where));
-    flatbuffers_string_ref_t source = build_opt_str_ref(b, opt_str(c, prov, "source_hash", where));
-    uint64_t created = (uint64_t)opt_int(c, prov, "created_unix", 0, INT64_MAX, 0, where);
+        build_opt_str_ref(c, b, opt_str(c, prov, "generator_version", where));
+    flatbuffers_string_ref_t source =
+        build_opt_str_ref(c, b, opt_str(c, prov, "source_hash", where));
+    uint64_t created =
+        (uint64_t)opt_int(c, prov, "created_unix", 0, ORPHC_MAX_CREATED_UNIX, 0, where);
 
     orphee_ModuleVersion_vec_ref_t modules = 0;
     toml_array_t *arr = toml_array_in(prov, "module");
@@ -415,11 +464,14 @@ static orphee_Provenance_ref_t build_provenance(ctx *c, flatcc_builder_t *b, tom
             return 0;
         }
         for (int i = 0; i < n && !c->failed; i++) {
-            toml_table_t *m = toml_table_at(arr, i);
+            toml_table_t *m = elem_table(c, arr, i, "provenance.module");
+            if (m == NULL) {
+                break;
+            }
             flatbuffers_string_ref_t mname =
-                build_opt_str_ref(b, req_str(c, m, "name", "[[provenance.module]]"));
+                build_opt_str_ref(c, b, req_str(c, m, "name", "[[provenance.module]]"));
             flatbuffers_string_ref_t mver =
-                build_opt_str_ref(b, req_str(c, m, "version", "[[provenance.module]]"));
+                build_opt_str_ref(c, b, req_str(c, m, "version", "[[provenance.module]]"));
             if (!c->failed) {
                 orphee_ModuleVersion_start(b);
                 orphee_ModuleVersion_name_add(b, mname);
@@ -488,10 +540,11 @@ int orphc_compile(const char *toml_path, const char *orph_path, char *err, size_
      * (u64 de Provenance notamment) n'est correct que dans ce cadre. */
     flatcc_builder_start_buffer(&builder, orphee_Score_file_identifier, 0, 0);
 
-    uint16_t format_version = (uint16_t)req_int(&c, score, "format_version", 1, 1, "[score]");
-    uint16_t ppq = (uint16_t)req_int(&c, score, "ppq", 960, 960, "[score]");
+    uint16_t format_version = (uint16_t)req_int(&c, score, "format_version", ORPHC_FORMAT_VERSION,
+                                                ORPHC_FORMAT_VERSION, "[score]");
+    uint16_t ppq = (uint16_t)req_int(&c, score, "ppq", ORPHC_PPQ, ORPHC_PPQ, "[score]");
     flatbuffers_string_ref_t title =
-        build_opt_str_ref(&builder, opt_str(&c, score, "title", "[score]"));
+        build_opt_str_ref(&c, &builder, opt_str(&c, score, "title", "[score]"));
 
     orphee_TempoPoint_vec_ref_t tempo_map = build_tempo_map(&c, &builder, root);
     orphee_TimeSigPoint_vec_ref_t time_sigs = build_time_sigs(&c, &builder, root);

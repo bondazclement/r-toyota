@@ -13,7 +13,12 @@
 | tomlc99 | vendorisé | MIT | parseur TOML de `orph-compile` | `tools/orph-compile/vendor/tomlc99/` |
 | CMake, gcc, clang, arm-none-eabi-gcc | système | — | build C | outillage, non distribué |
 | uv, ruff, mypy, pytest | dev | MIT/Apache-2.0 | outillage Python | non distribués |
+| pytest-asyncio, pytest-cov | dev | Apache-2.0 / MIT | tests async, couverture | non distribués |
+| httpx | dev | BSD-3-Clause | client de test API | non distribué |
 | Vite, Vitest, ESLint, TypeScript | dev | MIT/Apache-2.0 | outillage TS | non distribués |
+| typescript-eslint, @eslint/js | dev | MIT | lint TS | non distribués |
+| @testing-library/* (react, user-event, jest-dom) | dev | MIT | tests UI | non distribués |
+| jsdom | dev | MIT | DOM de test | non distribué |
 
 ## Runtime Python
 

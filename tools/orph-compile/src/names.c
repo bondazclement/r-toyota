@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "score_reader.h"
+
 typedef struct name_entry {
     const char *name;
     int value;
@@ -37,37 +39,47 @@ static const char *to_name(const name_entry *table, size_t n, uint8_t value) {
         return to_name(table, sizeof(table) / sizeof(table[0]), value);                            \
     }
 
+/* Les valeurs viennent des constantes générées depuis les schémas : l'ajout
+ * d'une valeur d'enum sans mise à jour de ces tables reste visible ici. */
+
 static const name_entry track_kinds[] = {
-    {"pitched", 0},
-    {"percussion", 1},
-    {"chord", 2},
-    {"automation", 3},
+    {"pitched", orphee_TrackKind_Pitched},
+    {"percussion", orphee_TrackKind_Percussion},
+    {"chord", orphee_TrackKind_Chord},
+    {"automation", orphee_TrackKind_Automation},
 };
 DEFINE_MAP(orphc_track_kind, track_kinds)
 
 static const name_entry chord_qualities[] = {
-    {"N", 0}, {"maj", 1},  {"min", 2},  {"dim", 3},     {"aug", 4}, {"sus2", 5},  {"sus4", 6},
-    {"7", 7}, {"maj7", 8}, {"min7", 9}, {"min7b5", 10}, {"6", 11},  {"min6", 12}, {"add9", 13},
+    {"N", orphee_ChordQuality_N},           {"maj", orphee_ChordQuality_Maj},
+    {"min", orphee_ChordQuality_Min},       {"dim", orphee_ChordQuality_Dim},
+    {"aug", orphee_ChordQuality_Aug},       {"sus2", orphee_ChordQuality_Sus2},
+    {"sus4", orphee_ChordQuality_Sus4},     {"7", orphee_ChordQuality_Dom7},
+    {"maj7", orphee_ChordQuality_Maj7},     {"min7", orphee_ChordQuality_Min7},
+    {"min7b5", orphee_ChordQuality_Min7b5}, {"6", orphee_ChordQuality_Maj6},
+    {"min6", orphee_ChordQuality_Min6},     {"add9", orphee_ChordQuality_Add9},
 };
 DEFINE_MAP(orphc_chord_quality, chord_qualities)
 
 static const name_entry articulations[] = {
-    {"none", 0},   {"staccato", 1}, {"legato", 2},    {"accent", 3},
-    {"tenuto", 4}, {"marcato", 5},  {"palm_mute", 6}, {"ghost", 7},
+    {"none", orphee_Articulation_None},          {"staccato", orphee_Articulation_Staccato},
+    {"legato", orphee_Articulation_Legato},      {"accent", orphee_Articulation_Accent},
+    {"tenuto", orphee_Articulation_Tenuto},      {"marcato", orphee_Articulation_Marcato},
+    {"palm_mute", orphee_Articulation_PalmMute}, {"ghost", orphee_Articulation_Ghost},
 };
 DEFINE_MAP(orphc_articulation, articulations)
 
 static const name_entry control_kinds[] = {
-    {"cc", 0},
-    {"pitch_bend", 1},
-    {"channel_pressure", 2},
-    {"poly_pressure", 3},
+    {"cc", orphee_ControlKind_Cc},
+    {"pitch_bend", orphee_ControlKind_PitchBend},
+    {"channel_pressure", orphee_ControlKind_ChannelPressure},
+    {"poly_pressure", orphee_ControlKind_PolyPressure},
 };
 DEFINE_MAP(orphc_control_kind, control_kinds)
 
 static const name_entry key_modes[] = {
-    {"major", 0},
-    {"minor", 1},
+    {"major", orphee_KeyMode_Major},
+    {"minor", orphee_KeyMode_Minor},
 };
 DEFINE_MAP(orphc_key_mode, key_modes)
 

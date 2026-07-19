@@ -14,11 +14,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const { headers, ...rest } = init;
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...init?.headers },
-    ...init,
+    ...rest,
+    // Fusionné après le spread : un appelant peut ajouter des en-têtes sans
+    // perdre Content-Type ni credentials.
+    headers: { "Content-Type": "application/json", ...headers },
   });
   if (!response.ok) {
     let detail = response.statusText;

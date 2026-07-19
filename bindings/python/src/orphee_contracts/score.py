@@ -3,7 +3,8 @@
 La représentation canonique est un dict/JSON au miroir du format TOML
 (contracts/README.md), enums en valeurs numériques, champs optionnels absents
 omis. Les lecteurs Python et TS doivent produire exactement la même structure
-sur un même binaire : c'est le critère de sortie M0.
+sur un même binaire : c'est le critère de sortie M0. Les chaînes sont décodées
+en UTF-8 avec remplacement (U+FFFD), comme le TextDecoder du lecteur TS.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ def load_score(source: bytes | Path) -> Any:
 
 
 def _decode(value: bytes | None) -> str | None:
-    return value.decode("utf-8") if value is not None else None
+    return value.decode("utf-8", errors="replace") if value is not None else None
 
 
 def _set_if(target: dict[str, Any], key: str, value: str | None) -> None:
@@ -47,29 +48,29 @@ def score_to_canonical(source: bytes | Path) -> dict[str, Any]:
     }
     _set_if(out, "title", _decode(score.Title()))
 
-    out["tempo"] = [
-        {
-            "tick": score.TempoMap(i).Tick(),
-            "micros_per_quarter": score.TempoMap(i).MicrosPerQuarter(),
-        }
-        for i in range(score.TempoMapLength())
-    ]
-    out["time_signature"] = [
-        {
-            "tick": score.TimeSigMap(i).Tick(),
-            "numerator": score.TimeSigMap(i).Numerator(),
-            "denominator": score.TimeSigMap(i).Denominator(),
-        }
-        for i in range(score.TimeSigMapLength())
-    ]
-    out["key"] = [
-        {
-            "tick": score.KeyMap(i).Tick(),
-            "tonic": score.KeyMap(i).Tonic(),
-            "mode": score.KeyMap(i).Mode(),
-        }
-        for i in range(score.KeyMapLength())
-    ]
+    tempo: list[dict[str, Any]] = []
+    for i in range(score.TempoMapLength()):
+        point = score.TempoMap(i)
+        tempo.append({"tick": point.Tick(), "micros_per_quarter": point.MicrosPerQuarter()})
+    out["tempo"] = tempo
+
+    time_signature: list[dict[str, Any]] = []
+    for i in range(score.TimeSigMapLength()):
+        point = score.TimeSigMap(i)
+        time_signature.append(
+            {
+                "tick": point.Tick(),
+                "numerator": point.Numerator(),
+                "denominator": point.Denominator(),
+            }
+        )
+    out["time_signature"] = time_signature
+
+    key_map: list[dict[str, Any]] = []
+    for i in range(score.KeyMapLength()):
+        point = score.KeyMap(i)
+        key_map.append({"tick": point.Tick(), "tonic": point.Tonic(), "mode": point.Mode()})
+    out["key"] = key_map
 
     tracks: list[dict[str, Any]] = []
     for ti in range(score.TracksLength()):
@@ -86,42 +87,52 @@ def score_to_canonical(source: bytes | Path) -> dict[str, Any]:
             inst["bank"] = instrument.Bank()
             entry["instrument"] = inst
 
-        entry["notes"] = [
-            {
-                "tick": track.Notes(i).Tick(),
-                "duration": track.Notes(i).Duration(),
-                "pitch": track.Notes(i).Pitch(),
-                "velocity": track.Notes(i).Velocity(),
-                "channel": track.Notes(i).Channel(),
-                "articulation": track.Notes(i).Articulation(),
-                "raw_onset_us": track.Notes(i).RawOnsetUs(),
-                "confidence": track.Notes(i).Confidence(),
-            }
-            for i in range(track.NotesLength())
-        ]
-        entry["controls"] = [
-            {
-                "tick": track.Controls(i).Tick(),
-                "kind": track.Controls(i).Kind(),
-                "number": track.Controls(i).Number(),
-                "value": track.Controls(i).Value(),
-            }
-            for i in range(track.ControlsLength())
-        ]
+        notes: list[dict[str, Any]] = []
+        for i in range(track.NotesLength()):
+            note = track.Notes(i)
+            notes.append(
+                {
+                    "tick": note.Tick(),
+                    "duration": note.Duration(),
+                    "pitch": note.Pitch(),
+                    "velocity": note.Velocity(),
+                    "channel": note.Channel(),
+                    "articulation": note.Articulation(),
+                    "raw_onset_us": note.RawOnsetUs(),
+                    "confidence": note.Confidence(),
+                }
+            )
+        entry["notes"] = notes
+
+        controls: list[dict[str, Any]] = []
+        for i in range(track.ControlsLength()):
+            control = track.Controls(i)
+            controls.append(
+                {
+                    "tick": control.Tick(),
+                    "kind": control.Kind(),
+                    "number": control.Number(),
+                    "value": control.Value(),
+                }
+            )
+        entry["controls"] = controls
         tracks.append(entry)
     out["tracks"] = tracks
 
-    out["chords"] = [
-        {
-            "tick": score.Chords(i).Tick(),
-            "duration": score.Chords(i).Duration(),
-            "root": score.Chords(i).Root(),
-            "quality": score.Chords(i).Quality(),
-            "bass": score.Chords(i).Bass(),
-            "confidence": score.Chords(i).Confidence(),
-        }
-        for i in range(score.ChordsLength())
-    ]
+    chords: list[dict[str, Any]] = []
+    for i in range(score.ChordsLength()):
+        chord = score.Chords(i)
+        chords.append(
+            {
+                "tick": chord.Tick(),
+                "duration": chord.Duration(),
+                "root": chord.Root(),
+                "quality": chord.Quality(),
+                "bass": chord.Bass(),
+                "confidence": chord.Confidence(),
+            }
+        )
+    out["chords"] = chords
 
     markers: list[dict[str, Any]] = []
     for i in range(score.MarkersLength()):

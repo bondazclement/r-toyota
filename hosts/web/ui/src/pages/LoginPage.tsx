@@ -4,18 +4,15 @@ import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { ApiError, auth } from "../api/client";
-import { useAuthStore } from "../store/auth";
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const setEmail = useAuthStore((state) => state.setEmail);
   const [email, setEmailField] = useState("");
   const [password, setPassword] = useState("");
 
   const login = useMutation({
     mutationFn: () => auth.login(email, password),
     onSuccess: () => {
-      setEmail(email);
       void navigate("/projects");
     },
   });

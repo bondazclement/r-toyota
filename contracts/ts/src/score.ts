@@ -173,8 +173,15 @@ export function scoreToCanonical(buffer: Uint8Array): CanonicalScore {
 
   const provenance = score.provenance();
   if (provenance !== null) {
+    const createdUnix = provenance.createdUnix();
+    // orph-compile borne created_unix à 2^53-1 ; un binaire au-delà ne peut
+    // pas être représenté exactement en JS — erreur franche plutôt qu'une
+    // divergence silencieuse avec le lecteur Python.
+    if (createdUnix > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new ScoreFormatError("provenance.created_unix dépasse 2^53-1");
+    }
     const prov: NonNullable<CanonicalScore["provenance"]> = {
-      created_unix: Number(provenance.createdUnix()),
+      created_unix: Number(createdUnix),
       modules: [],
     };
     setIf(prov, "generator", provenance.generator());

@@ -64,8 +64,10 @@ def _check_bootstrap_user(settings: Settings, email: str, password: str) -> bool
     expected_password = settings.bootstrap_user_password.get_secret_value()
     if not expected_email or not expected_password:
         return False
-    return hmac.compare_digest(email, expected_email) and hmac.compare_digest(
-        password, expected_password
+    # compare_digest sur str exige de l'ASCII pur ; on compare les octets UTF-8
+    # pour accepter e-mails et mots de passe accentués sans TypeError.
+    return hmac.compare_digest(email.encode(), expected_email.encode()) and hmac.compare_digest(
+        password.encode(), expected_password.encode()
     )
 
 
