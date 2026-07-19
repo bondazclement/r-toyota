@@ -1,0 +1,13 @@
+[project]
+name = "orphee-contracts"
+version = "0.1.0"
+description = "Lecture Python des contrats FlatBuffers d'Orphée (.orph, .orphinst, ...)"
+requires-python = ">=3.12"
+dependencies = ["flatbuffers==24.3.25"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orphee_contracts"]

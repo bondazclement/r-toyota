@@ -1,0 +1,35 @@
+// Contrats audio cote serveur : actifs decodes et jeux de stems.
+// Les PCM eux-memes vivent dans le BlobStore (adressage blake3) ; ces tables
+// ne transportent que les references et mesures.
+
+include "common.fbs";
+
+namespace orphee;
+
+table AudioAsset {
+  blob_hash:string;         // blake3 du media source
+  pcm_hash:string;          // blake3 du WAV normalise (float32 44100 Hz)
+  codec:string;             // codec source detecte par ffprobe
+  container:string;
+  duration_us:uint64;
+  sample_rate:uint32;       // du PCM normalise
+  channels:uint8;           // apres downmix eventuel
+  source_channels:uint8;    // avant downmix
+  lufs_centi:int16;         // LUFS integre x100 (mesure, jamais applique - SPEC para.4.2)
+  title:string;
+  artist:string;
+}
+
+table Stem {
+  kind:StemKind;
+  blob_hash:string;         // FLAC du stem dans le BlobStore
+  present:bool;             // detection de presence SPEC para.4.5
+  rms_centi_dbfs:int16;     // RMS relatif au mixage, x100
+}
+
+table StemSet {
+  asset_pcm_hash:string;    // cle de cache : PCM d'origine
+  separator:string;         // ex. "demucs/htdemucs_6s"
+  separator_version:string;
+  stems:[Stem];
+}

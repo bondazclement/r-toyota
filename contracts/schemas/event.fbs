@@ -1,0 +1,14 @@
+// Enveloppe d'evenement du bus kernel (SPEC para.2.2).
+// Le payload est un FlatBuffers imbrique (un des autres schemas), identifie par
+// `payload_type` = file_identifier du schema ("ORPH", "OINS"...) ou type applicatif.
+
+namespace orphee;
+
+table Event {
+  seq:uint64;               // sequence monotone par emetteur
+  topic:string;             // ex. "job.progress", "score.updated"
+  source_module:string;     // id du module emetteur ("orphee.transcribe")
+  ts_unix_us:uint64;
+  payload_type:string;
+  payload:[ubyte];
+}

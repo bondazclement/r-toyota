@@ -1,0 +1,248 @@
+{
+  "format_version": 1,
+  "ppq": 960,
+  "title": "Fixture complète",
+  "tempo": [
+    {
+      "tick": 0,
+      "micros_per_quarter": 600000
+    },
+    {
+      "tick": 3840,
+      "micros_per_quarter": 545455
+    },
+    {
+      "tick": 7680,
+      "micros_per_quarter": 500000
+    }
+  ],
+  "time_signature": [
+    {
+      "tick": 0,
+      "numerator": 4,
+      "denominator": 4
+    },
+    {
+      "tick": 7680,
+      "numerator": 3,
+      "denominator": 4
+    }
+  ],
+  "key": [
+    {
+      "tick": 0,
+      "tonic": 0,
+      "mode": 0
+    },
+    {
+      "tick": 7680,
+      "tonic": 9,
+      "mode": 1
+    }
+  ],
+  "tracks": [
+    {
+      "id": 0,
+      "name": "Piano",
+      "kind": 0,
+      "instrument": {
+        "id": "orphee.piano.salamander-v3",
+        "program": 0,
+        "bank": 0
+      },
+      "notes": [
+        {
+          "tick": 0,
+          "duration": 1920,
+          "pitch": 60,
+          "velocity": 100,
+          "channel": 0,
+          "articulation": 0,
+          "raw_onset_us": 12500,
+          "confidence": 231
+        },
+        {
+          "tick": 0,
+          "duration": 1920,
+          "pitch": 64,
+          "velocity": 92,
+          "channel": 0,
+          "articulation": 0,
+          "raw_onset_us": 14100,
+          "confidence": 224
+        },
+        {
+          "tick": 1920,
+          "duration": 1920,
+          "pitch": 67,
+          "velocity": 96,
+          "channel": 0,
+          "articulation": 3,
+          "raw_onset_us": 1013700,
+          "confidence": 240
+        },
+        {
+          "tick": 3840,
+          "duration": 960,
+          "pitch": 72,
+          "velocity": 88,
+          "channel": 0,
+          "articulation": 1,
+          "raw_onset_us": 2031000,
+          "confidence": 197
+        }
+      ],
+      "controls": [
+        {
+          "tick": 0,
+          "kind": 0,
+          "number": 64,
+          "value": 127
+        },
+        {
+          "tick": 1900,
+          "kind": 0,
+          "number": 64,
+          "value": 0
+        },
+        {
+          "tick": 3840,
+          "kind": 1,
+          "number": 0,
+          "value": 8192
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Basse",
+      "kind": 0,
+      "instrument": {
+        "id": "orphee.bass.upright",
+        "program": 32,
+        "bank": 0
+      },
+      "notes": [
+        {
+          "tick": 0,
+          "duration": 960,
+          "pitch": 36,
+          "velocity": 110,
+          "channel": 1,
+          "articulation": 0,
+          "raw_onset_us": 9800,
+          "confidence": 250
+        },
+        {
+          "tick": 1920,
+          "duration": 960,
+          "pitch": 43,
+          "velocity": 105,
+          "channel": 1,
+          "articulation": 0,
+          "raw_onset_us": 1018200,
+          "confidence": 244
+        }
+      ],
+      "controls": []
+    },
+    {
+      "id": 2,
+      "name": "Batterie",
+      "kind": 1,
+      "notes": [
+        {
+          "tick": 0,
+          "duration": 120,
+          "pitch": 36,
+          "velocity": 120,
+          "channel": 9,
+          "articulation": 0,
+          "raw_onset_us": 0,
+          "confidence": 252
+        },
+        {
+          "tick": 960,
+          "duration": 120,
+          "pitch": 38,
+          "velocity": 112,
+          "channel": 9,
+          "articulation": 0,
+          "raw_onset_us": 0,
+          "confidence": 247
+        },
+        {
+          "tick": 1440,
+          "duration": 60,
+          "pitch": 42,
+          "velocity": 80,
+          "channel": 9,
+          "articulation": 0,
+          "raw_onset_us": 0,
+          "confidence": 208
+        }
+      ],
+      "controls": []
+    }
+  ],
+  "chords": [
+    {
+      "tick": 0,
+      "duration": 1920,
+      "root": 0,
+      "quality": 1,
+      "bass": 255,
+      "confidence": 220
+    },
+    {
+      "tick": 1920,
+      "duration": 1920,
+      "root": 7,
+      "quality": 1,
+      "bass": 11,
+      "confidence": 205
+    },
+    {
+      "tick": 3840,
+      "duration": 1920,
+      "root": 9,
+      "quality": 9,
+      "bass": 255,
+      "confidence": 214
+    },
+    {
+      "tick": 5760,
+      "duration": 1920,
+      "root": 0,
+      "quality": 0,
+      "bass": 255,
+      "confidence": 255
+    }
+  ],
+  "markers": [
+    {
+      "tick": 0,
+      "label": "Intro"
+    },
+    {
+      "tick": 7680,
+      "label": "Pont"
+    }
+  ],
+  "provenance": {
+    "generator": "orphee.transcribe",
+    "generator_version": "0.1.0",
+    "source_hash": "blake3:0000000000000000000000000000000000000000000000000000000000000000",
+    "created_unix": 1752883200,
+    "modules": [
+      {
+        "name": "orphee.transcribe",
+        "version": "0.1.0"
+      },
+      {
+        "name": "demucs",
+        "version": "4.0.1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,219 @@
+# Fixture complète du format miroir TOML de `.orph` (SPEC §5) : multi-pistes,
+# tempo map avec rubato, changements de métrique et de tonalité, accords avec
+# inversion, percussion, contrôleurs (pédale), marqueurs, provenance.
+
+[score]
+format_version = 1
+ppq = 960
+title = "Fixture complète"
+
+# --- Tempo map : rubato (accelerando mesuré) ---
+
+[[tempo]]
+tick = 0
+micros_per_quarter = 600000   # 100 BPM
+
+[[tempo]]
+tick = 3840
+micros_per_quarter = 545455   # ~110 BPM
+
+[[tempo]]
+tick = 7680
+bpm = 120.0                   # forme alternative : convertie en 500000 µs/noire
+
+[[time_signature]]
+tick = 0
+numerator = 4
+denominator = 4
+
+[[time_signature]]
+tick = 7680
+numerator = 3
+denominator = 4
+
+[[key]]
+tick = 0
+tonic = "C"
+mode = "major"
+
+[[key]]
+tick = 7680
+tonic = "A"
+mode = "minor"
+
+# --- Piste 1 : piano (avec pédale) ---
+
+[[track]]
+id = 0
+name = "Piano"
+kind = "pitched"
+
+[track.instrument]
+id = "orphee.piano.salamander-v3"
+program = 0
+bank = 0
+
+[[track.note]]
+tick = 0
+duration = 1920
+pitch = 60
+velocity = 100
+channel = 0
+articulation = "none"
+raw_onset_us = 12500
+confidence = 231
+
+[[track.note]]
+tick = 0
+duration = 1920
+pitch = 64
+velocity = 92
+raw_onset_us = 14100
+confidence = 224
+
+[[track.note]]
+tick = 1920
+duration = 1920
+pitch = 67
+velocity = 96
+articulation = "accent"
+raw_onset_us = 1013700
+confidence = 240
+
+[[track.note]]
+tick = 3840
+duration = 960
+pitch = 72
+velocity = 88
+articulation = "staccato"
+raw_onset_us = 2031000
+confidence = 197
+
+[[track.control]]
+tick = 0
+kind = "cc"
+number = 64
+value = 127
+
+[[track.control]]
+tick = 1900
+kind = "cc"
+number = 64
+value = 0
+
+[[track.control]]
+tick = 3840
+kind = "pitch_bend"
+value = 8192
+
+# --- Piste 2 : basse ---
+
+[[track]]
+id = 1
+name = "Basse"
+kind = "pitched"
+
+[track.instrument]
+id = "orphee.bass.upright"
+program = 32
+bank = 0
+
+[[track.note]]
+tick = 0
+duration = 960
+pitch = 36
+velocity = 110
+channel = 1
+raw_onset_us = 9800
+confidence = 250
+
+[[track.note]]
+tick = 1920
+duration = 960
+pitch = 43
+velocity = 105
+channel = 1
+raw_onset_us = 1018200
+confidence = 244
+
+# --- Piste 3 : batterie (percussion, mapping General MIDI) ---
+
+[[track]]
+id = 2
+name = "Batterie"
+kind = "percussion"
+
+[[track.note]]
+tick = 0
+duration = 120
+pitch = 36                    # kick
+velocity = 120
+channel = 9
+confidence = 252
+
+[[track.note]]
+tick = 960
+duration = 120
+pitch = 38                    # snare
+velocity = 112
+channel = 9
+confidence = 247
+
+[[track.note]]
+tick = 1440
+duration = 60
+pitch = 42                    # hi-hat fermé
+velocity = 80
+channel = 9
+confidence = 208
+
+# --- Grille d'accords (avec inversion et no-chord) ---
+
+[[chord]]
+tick = 0
+duration = 1920
+root = "C"
+quality = "maj"
+confidence = 220
+
+[[chord]]
+tick = 1920
+duration = 1920
+root = "G"
+quality = "maj"
+bass = "B"                    # G/B
+confidence = 205
+
+[[chord]]
+tick = 3840
+duration = 1920
+root = "A"
+quality = "min7"
+confidence = 214
+
+[[chord]]
+tick = 5760
+duration = 1920
+quality = "N"                 # silence harmonique
+
+[[marker]]
+tick = 0
+label = "Intro"
+
+[[marker]]
+tick = 7680
+label = "Pont"
+
+[provenance]
+generator = "orphee.transcribe"
+generator_version = "0.1.0"
+source_hash = "blake3:0000000000000000000000000000000000000000000000000000000000000000"
+created_unix = 1752883200
+
+[[provenance.module]]
+name = "orphee.transcribe"
+version = "0.1.0"
+
+[[provenance.module]]
+name = "demucs"
+version = "4.0.1"

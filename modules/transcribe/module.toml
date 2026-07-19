@@ -1,0 +1,20 @@
+[module]
+id            = "orphee.transcribe"
+version       = "0.1.0"
+runtime       = "python"
+targets       = ["server", "desktop"]
+description   = "Transcription automatique multi-pistes (M1 : décodage + séparation)"
+
+[capabilities]
+provides = ["analysis.transcribe"]
+requires = ["storage.blob", "compute.jobs"]
+
+[io]
+inputs  = [{ name = "audio",  type = "AudioAsset" }]
+outputs = [
+  { name = "stems", type = "StemSet" },
+]
+
+[resources]
+gpu_optional = true
+peak_ram_mb  = 6000

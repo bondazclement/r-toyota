@@ -1,0 +1,71 @@
+{
+  "format_version": 1,
+  "ppq": 960,
+  "title": "Minimal",
+  "tempo": [
+    {
+      "tick": 0,
+      "micros_per_quarter": 500000
+    }
+  ],
+  "time_signature": [
+    {
+      "tick": 0,
+      "numerator": 4,
+      "denominator": 4
+    }
+  ],
+  "key": [],
+  "tracks": [
+    {
+      "id": 0,
+      "name": "Piano",
+      "kind": 0,
+      "notes": [
+        {
+          "tick": 0,
+          "duration": 960,
+          "pitch": 60,
+          "velocity": 100,
+          "channel": 0,
+          "articulation": 0,
+          "raw_onset_us": 0,
+          "confidence": 255
+        },
+        {
+          "tick": 960,
+          "duration": 960,
+          "pitch": 64,
+          "velocity": 96,
+          "channel": 0,
+          "articulation": 0,
+          "raw_onset_us": 0,
+          "confidence": 255
+        },
+        {
+          "tick": 1920,
+          "duration": 960,
+          "pitch": 67,
+          "velocity": 92,
+          "channel": 0,
+          "articulation": 0,
+          "raw_onset_us": 0,
+          "confidence": 255
+        },
+        {
+          "tick": 2880,
+          "duration": 960,
+          "pitch": 72,
+          "velocity": 104,
+          "channel": 0,
+          "articulation": 0,
+          "raw_onset_us": 0,
+          "confidence": 255
+        }
+      ],
+      "controls": []
+    }
+  ],
+  "chords": [],
+  "markers": []
+}

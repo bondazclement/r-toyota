@@ -1,0 +1,13 @@
+[project]
+name = "orphee-kernel"
+version = "0.1.0"
+description = "Kernel Orphée : manifestes de modules, registry, bus de messages (SPEC §2)"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orphee_kernel"]

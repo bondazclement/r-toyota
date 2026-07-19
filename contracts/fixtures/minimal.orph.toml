@@ -1,0 +1,45 @@
+# Fixture minimale du format miroir TOML de `.orph` (SPEC §5).
+# Une piste, quatre notes — utilisée par tous les tests round-trip.
+
+[score]
+format_version = 1
+ppq = 960
+title = "Minimal"
+
+[[tempo]]
+tick = 0
+micros_per_quarter = 500000   # 120 BPM
+
+[[time_signature]]
+tick = 0
+numerator = 4
+denominator = 4
+
+[[track]]
+id = 0
+name = "Piano"
+kind = "pitched"
+
+[[track.note]]
+tick = 0
+duration = 960
+pitch = 60
+velocity = 100
+
+[[track.note]]
+tick = 960
+duration = 960
+pitch = 64
+velocity = 96
+
+[[track.note]]
+tick = 1920
+duration = 960
+pitch = 67
+velocity = 92
+
+[[track.note]]
+tick = 2880
+duration = 960
+pitch = 72
+velocity = 104

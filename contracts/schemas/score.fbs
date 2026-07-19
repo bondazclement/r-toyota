@@ -1,0 +1,158 @@
+// Format universel de partition `.orph` - SPEC para.5.
+//
+// Regles de gel (SPEC para.5.1, verifiees par contracts/check_compat.py) :
+//  - temps en ticks entiers, PPQ = 960, jamais de flottant pour une position temporelle ;
+//  - les `struct` sont inline et a jamais figes (un MCU itere sans indirection) ;
+//  - toute evolution = nouveau champ optionnel en FIN de table, jamais de renommage.
+
+namespace orphee;
+
+enum TrackKind : uint8 {
+  Pitched = 0,
+  Percussion = 1,
+  Chord = 2,
+  Automation = 3,
+}
+
+// Les 13 qualites du dictionnaire SPEC para.4.4 + l'etat N (no chord).
+enum ChordQuality : uint8 {
+  N = 0,
+  Maj = 1,
+  Min = 2,
+  Dim = 3,
+  Aug = 4,
+  Sus2 = 5,
+  Sus4 = 6,
+  Dom7 = 7,
+  Maj7 = 8,
+  Min7 = 9,
+  Min7b5 = 10,
+  Maj6 = 11,
+  Min6 = 12,
+  Add9 = 13,
+}
+
+enum KeyMode : uint8 {
+  Major = 0,
+  Minor = 1,
+}
+
+enum Articulation : uint8 {
+  None = 0,
+  Staccato = 1,
+  Legato = 2,
+  Accent = 3,
+  Tenuto = 4,
+  Marcato = 5,
+  PalmMute = 6,
+  Ghost = 7,
+}
+
+enum ControlKind : uint8 {
+  Cc = 0,
+  PitchBend = 1,
+  ChannelPressure = 2,
+  PolyPressure = 3,
+}
+
+// Tempo en microsecondes par noire (convention MIDI) : entier, exact, sans flottant.
+struct TempoPoint {
+  tick:uint32;
+  micros_per_quarter:uint32;
+}
+
+struct TimeSigPoint {
+  tick:uint32;
+  numerator:uint8;
+  denominator:uint8;
+}
+
+// tonic : 0=C ... 11=B.
+struct KeyPoint {
+  tick:uint32;
+  tonic:uint8;
+  mode:KeyMode;
+}
+
+// value : 0-127 pour Cc/pressions, 0-16383 (14 bits, 8192 = centre) pour PitchBend.
+struct ControlPoint {
+  tick:uint32;
+  kind:ControlKind;
+  number:uint8;
+  value:uint16;
+}
+
+// raw_onset_us : timing capte avant quantification, toujours preserve (SPEC para.4.7).
+// confidence : 0-255 (255 = certain, saisie manuelle).
+struct Note {
+  tick:uint32;
+  duration:uint32;
+  pitch:uint8;
+  velocity:uint8;
+  channel:uint8;
+  articulation:Articulation;
+  raw_onset_us:uint32;
+  confidence:uint8;
+}
+
+// root : 0=C ... 11=B ; bass : idem, 255 = pas d'inversion.
+struct ChordEvent {
+  tick:uint32;
+  duration:uint32;
+  root:uint8;
+  quality:ChordQuality;
+  bass:uint8;
+  confidence:uint8;
+}
+
+table Marker {
+  tick:uint32;
+  label:string;
+}
+
+// Reference vers un instrument `.orphinst` ; program/bank = repli General MIDI.
+table InstrumentRef {
+  id:string;
+  program:uint8;
+  bank:uint16;
+}
+
+table ModuleVersion {
+  name:string;
+  version:string;
+}
+
+// Tracabilite : qui a produit ce score, a partir de quoi, avec quelles versions.
+table Provenance {
+  generator:string;
+  generator_version:string;
+  source_hash:string;
+  created_unix:uint64;
+  modules:[ModuleVersion];
+}
+
+table Track {
+  id:uint16;
+  name:string;
+  kind:TrackKind;
+  instrument_binding:InstrumentRef;
+  notes:[Note];             // triees par tick croissant (valide par orph-compile)
+  controls:[ControlPoint];  // tries par tick croissant
+}
+
+table Score {
+  format_version:uint16;    // = 1
+  ppq:uint16;               // = 960
+  title:string;
+  tempo_map:[TempoPoint];   // triee, premier point a tick 0 obligatoire
+  time_sig_map:[TimeSigPoint];
+  key_map:[KeyPoint];
+  tracks:[Track];
+  chords:[ChordEvent];      // tries par tick croissant
+  markers:[Marker];
+  provenance:Provenance;
+}
+
+root_type Score;
+file_identifier "ORPH";
+file_extension "orph";

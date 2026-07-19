@@ -1,0 +1,18 @@
+# Reverse proxy public (SPEC §10). TLS automatique dès qu'ORPHEE_DOMAIN est un
+# vrai domaine pointant sur le serveur ; en local, sert http://localhost.
+{$ORPHEE_DOMAIN:localhost} {
+	encode gzip
+
+	handle /health {
+		reverse_proxy api:8000
+	}
+
+	# /api/v1/jobs/*/stream (WebSocket) passe par le même reverse_proxy.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}

@@ -1,0 +1,123 @@
+# Pile serveur Orphée (SPEC §10) : caddy → api / web ; postgres+pgvector, redis.
+# Lancer depuis deploy/ : cp ../.env.example .env && docker compose up -d
+# Le service worker (profil m1) devient actif au jalon M1.
+
+name: orphee
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ORPHEE_DOMAIN: ${ORPHEE_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - web
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ORPHEE_DATABASE_URL: postgresql+asyncpg://orphee:${POSTGRES_PASSWORD}@db:5432/orphee
+      ORPHEE_REDIS_URL: redis://redis:6379/0
+      ORPHEE_BLOB_ROOT: /data/blobs
+      ORPHEE_QUEUE: rq
+      ORPHEE_SEPARATOR: demucs
+    volumes:
+      - blobs:/data/blobs
+      - models:/data/models
+      - instruments:/data/instruments
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Job d'init : migrations Alembic avant le démarrage de l'API (SPEC §10).
+  api-migrate:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    env_file: .env
+    environment:
+      ORPHEE_DATABASE_URL: postgresql+asyncpg://orphee:${POSTGRES_PASSWORD}@db:5432/orphee
+    command: ["alembic", "-c", "alembic.ini", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ORPHEE_DATABASE_URL: postgresql+asyncpg://orphee:${POSTGRES_PASSWORD}@db:5432/orphee
+      ORPHEE_REDIS_URL: redis://redis:6379/0
+      ORPHEE_BLOB_ROOT: /data/blobs
+      ORPHEE_SEPARATOR: demucs
+    volumes:
+      - blobs:/data/blobs
+      - models:/data/models
+      - instruments:/data/instruments
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orphee
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: orphee
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orphee -d orphee"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  blobs:
+  models:
+  instruments:
+  pgdata:
+  caddy_data:
+  caddy_config:

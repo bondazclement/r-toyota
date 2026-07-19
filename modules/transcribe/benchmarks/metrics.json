@@ -1,0 +1,17 @@
+{
+  "piano": {
+    "onset_pitch_f": 0.898,
+    "tempo_bpm": 99.38,
+    "tempo_ok": 1.0
+  },
+  "guitar": {
+    "onset_pitch_f": 0.8235,
+    "tempo_bpm": 198.77,
+    "tempo_ok": 1.0
+  },
+  "chords": {
+    "weighted_accuracy": 0.7823,
+    "key": "C majeur",
+    "key_confidence": 0.381
+  }
+}

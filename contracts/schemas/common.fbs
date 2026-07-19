@@ -1,0 +1,15 @@
+// Definitions partagees entre schemas serveur (audio, match).
+// Non consomme par le MCU.
+
+namespace orphee;
+
+// Types de stems produits par la separation de sources (SPEC para.4.5).
+enum StemKind : uint8 {
+  Mix = 0,
+  Drums = 1,
+  Bass = 2,
+  Vocals = 3,
+  Guitar = 4,
+  Piano = 5,
+  Other = 6,
+}
