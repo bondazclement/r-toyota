@@ -43,7 +43,7 @@ class SourceSeparator(Protocol):
     def separate(self, pcm_path: Path, out_dir: Path) -> list[SeparatedStem]: ...
 
 
-def _rms(data: np.ndarray) -> float:  # noqa: F821 — annotation str, numpy importé localement
+def _rms(data: np.ndarray[Any, Any]) -> float:
     import numpy as np
 
     return float(np.sqrt(np.mean(np.square(data), dtype=np.float64)))

@@ -162,3 +162,21 @@ class JobStep(Base):
     cached: Mapped[bool] = mapped_column(default=False)
 
     job: Mapped[Job] = relationship(back_populates="steps")
+
+
+class Score(Base):
+    """Partition produite par l'analyse (blobs .orph / MusicXML / MIDI / JSON)."""
+
+    __tablename__ = "scores"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    track_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tracks.id", ondelete="CASCADE"), unique=True
+    )
+    orph_hash: Mapped[str] = mapped_column(String(64))
+    musicxml_hash: Mapped[str] = mapped_column(String(64))
+    midi_hash: Mapped[str] = mapped_column(String(64))
+    json_hash: Mapped[str] = mapped_column(String(64))
+    tempo_bpm: Mapped[float] = mapped_column()
+    note_count: Mapped[int] = mapped_column(default=0)
+    generator: Mapped[str] = mapped_column(String(60), default="")

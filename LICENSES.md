@@ -46,6 +46,15 @@
 | demucs | ≥ 4.0 (extra) | MIT | séparation de sources (serveur) — poids htdemucs* : MIT |
 | torch | ≥ 2.2 (extra) | BSD-3-Clause | runtime de demucs |
 | ffmpeg / ffprobe | binaire système | LGPL-2.1+/GPL selon build | décodage (sous-processus, non lié) |
+| librosa | ≥ 0.10 | ISC | rythme, pYIN, onsets, features |
+| basic-pitch | 0.4.0 | Apache-2.0 | transcription polyphonique (ONNX, sans TF — ADR-0004) |
+| onnxruntime | ≥ 1.17 | MIT | runtime du modèle basic-pitch |
+| pretty_midi | ≥ 0.2.10 | MIT | manipulation MIDI (basic-pitch, corpus) |
+| music21 | ≥ 9.1 | BSD-3-Clause | notation, exports MusicXML/MIDI |
+| mir_eval | ≥ 0.7 (dev) | MIT | métriques de transcription (benchmarks) |
+| resampy / numba / llvmlite | transitives | ISC / BSD-2-Clause | rééchantillonnage, JIT librosa |
+| setuptools (<81) | runtime | MIT | pkg_resources requis par resampy |
+| fluidsynth + fluid-soundfont-gm | binaires système (dev/CI) | LGPL-2.1 / MIT | rendu du corpus de test M2 (sous-processus) |
 
 ## Runtime TypeScript
 

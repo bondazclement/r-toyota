@@ -102,10 +102,17 @@ export interface AudioAsset {
   artist: string;
 }
 
+export interface ScoreInfo {
+  tempo_bpm: number;
+  note_count: number;
+  urls: { orph: string; musicxml: string; midi: string; json: string };
+}
+
 export interface TrackDetail extends Track {
   asset: AudioAsset | null;
   job: Job | null;
   stems: Stem[];
+  score: ScoreInfo | null;
 }
 
 // --- Appels -----------------------------------------------------------------

@@ -10,6 +10,13 @@ dependencies = [
   "soundfile>=0.12",
   "pyloudnorm>=0.1.1",
   "tinytag>=2.0",
+  "librosa>=0.10",
+  "basic-pitch==0.4.0",
+  "onnxruntime>=1.17",
+  "pretty_midi>=0.2.10",
+  "setuptools>=69,<81",  # pkg_resources retire en 81+ ; pkg_resources requis par resampy (dep. de basic-pitch)
+  "music21>=9.1",
+  "orphee-contracts",
 ]
 
 [project.optional-dependencies]
@@ -18,6 +25,7 @@ demucs = ["demucs>=4.0", "torch>=2.2"]
 
 [tool.uv.sources]
 orphee-common = { workspace = true }
+orphee-contracts = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

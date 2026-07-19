@@ -144,10 +144,17 @@ class StemOut(BaseModel):
     url: str
 
 
+class ScoreOut(BaseModel):
+    tempo_bpm: float
+    note_count: int
+    urls: dict[str, str]  # orph | musicxml | midi | json → URL signée
+
+
 class TrackDetailOut(TrackOut):
     asset: AssetOut | None
     job: JobOut | None
     stems: list[StemOut]
+    score: ScoreOut | None
 
 
 # --- Projets ---------------------------------------------------------------
@@ -448,10 +455,32 @@ async def job_stream(websocket: WebSocket, job_id: uuid.UUID) -> None:
 # --- Pistes, stems, blobs signés -------------------------------------------
 
 
-def _signed_blob_url(settings: Settings, blob_hash: str) -> str:
+_BLOB_MEDIA_TYPES = {
+    "flac": "audio/flac",
+    "orph": "application/octet-stream",
+    "musicxml": "application/vnd.recordare.musicxml+xml",
+    "midi": "audio/midi",
+    "json": "application/json",
+}
+
+
+def _signed_blob_url(settings: Settings, blob_hash: str, media: str = "flac") -> str:
     expires_at = int(time.time()) + settings.signed_url_ttl_seconds
     signature = make_signature(settings.require_secret(), f"blobs/{blob_hash}", expires_at)
-    return f"/api/v1/blobs/{blob_hash}?exp={expires_at}&sig={signature}"
+    return f"/api/v1/blobs/{blob_hash}?exp={expires_at}&sig={signature}&media={media}"
+
+
+def _score_out(settings: Settings, score: models.Score) -> ScoreOut:
+    return ScoreOut(
+        tempo_bpm=score.tempo_bpm,
+        note_count=score.note_count,
+        urls={
+            "orph": _signed_blob_url(settings, score.orph_hash, "orph"),
+            "musicxml": _signed_blob_url(settings, score.musicxml_hash, "musicxml"),
+            "midi": _signed_blob_url(settings, score.midi_hash, "midi"),
+            "json": _signed_blob_url(settings, score.json_hash, "json"),
+        },
+    )
 
 
 @router.get("/tracks/{track_id}", response_model=TrackDetailOut)
@@ -475,11 +504,13 @@ async def track_detail(
         stems = (
             await session.scalars(select(models.Stem).where(models.Stem.track_id == track.id))
         ).all()
+        score = await session.scalar(select(models.Score).where(models.Score.track_id == track.id))
         return TrackDetailOut(
             **_track_out(track).model_dump(),
             asset=AssetOut.model_validate(asset, from_attributes=True) if asset else None,
             job=await _job_out(session, job) if job else None,
             stems=_stems_out(settings, stems),
+            score=_score_out(settings, score) if score else None,
         )
 
 
@@ -520,13 +551,16 @@ async def serve_blob(
     exp: int,
     sig: str,
     settings: Annotated[Settings, Depends(get_settings)],
+    media: str = "flac",
 ) -> FileResponse:
     """Sert un blob sous signature HMAC à expiration (pas de session requise :
-    l'URL signée EST l'autorisation — utilisable par <audio src=…>)."""
+    l'URL signée EST l'autorisation — utilisable par <audio src=…>).
+    `media` ne fait que choisir le Content-Type (liste blanche)."""
     if not verify_signature(settings.require_secret(), f"blobs/{blob_hash}", exp, sig):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "signature invalide ou expirée")
     try:
         path = _blobs(settings).path_of(blob_hash)
     except (BlobMissingError, ValueError) as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "blob introuvable") from exc
-    return FileResponse(path, media_type="audio/flac")
+    media_type = _BLOB_MEDIA_TYPES.get(media, "application/octet-stream")
+    return FileResponse(path, media_type=media_type)

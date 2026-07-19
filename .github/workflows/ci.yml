@@ -129,8 +129,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           version: ${{ env.UV_VERSION }}
-      - name: ffmpeg (décodage M1)
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: ffmpeg + fluidsynth (décodage M1, corpus M2)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fluidsynth fluid-soundfont-gm
       - name: flatc épinglé (cache)
         uses: actions/cache@v4
         with:

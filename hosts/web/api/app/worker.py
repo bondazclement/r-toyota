@@ -15,10 +15,12 @@ from pathlib import Path
 import structlog
 from orphee_common.blobstore import FsBlobStore
 from orphee_transcribe.pipeline import (
+    ANALYSIS_STEP_NAMES,
+    AnalysisResult,
     IngestResult,
     ProgressEvent,
     StemRecord,
-    run_ingest,
+    run_analysis,
 )
 from orphee_transcribe.separate import make_separator
 from sqlalchemy import delete, select
@@ -28,7 +30,7 @@ from app import models
 
 log = structlog.get_logger("orphee.worker")
 
-ANALYSIS_STEPS = ("decode", "separate")
+ANALYSIS_STEPS = ANALYSIS_STEP_NAMES
 
 
 def run_analysis_job(
@@ -110,7 +112,7 @@ async def _run(
             rows = (
                 await session.scalars(select(models.Stem).where(models.Stem.cache_key == cache_key))
             ).all()
-        by_kind = {}
+        by_kind: dict[str, models.Stem] = {}
         for row in rows:
             by_kind.setdefault(row.kind, row)
         if set(by_kind) != set(STEM_KINDS):
@@ -138,8 +140,8 @@ async def _run(
         await set_job("running")
         source_path = blobs.path_of(source_hash)
 
-        result: IngestResult = await asyncio.to_thread(
-            run_ingest,
+        result: AnalysisResult = await asyncio.to_thread(
+            run_analysis,
             source_path,
             source_hash,
             blobs,
@@ -148,9 +150,10 @@ async def _run(
             stem_cache_get,
             max_audio_duration_s,
         )
-        await _persist(sessions, track_id, result)
+        await _persist(sessions, track_id, result.ingest)
+        await _persist_score(sessions, track_id, blobs, result)
         await set_job("succeeded")
-        log.info("analysis_done", track_id=str(track_id), cached=result.separate_cached)
+        log.info("analysis_done", track_id=str(track_id), cached=result.ingest.separate_cached)
     except Exception as exc:  # noqa: BLE001 — l'échec est l'état terminal du job
         await set_job("failed", error=str(exc))
         log.error("analysis_failed", track_id=str(track_id), error=str(exc))
@@ -204,3 +207,30 @@ async def _persist(
 
 
 __all__ = ["ANALYSIS_STEPS", "run_analysis_job"]
+
+
+async def _persist_score(
+    sessions: async_sessionmaker[AsyncSession],
+    track_id: uuid.UUID,
+    blobs: FsBlobStore,
+    result: AnalysisResult,
+) -> None:
+    score = result.score
+    hashes = {
+        "orph_hash": blobs.put_bytes(score.orph),
+        "musicxml_hash": blobs.put_bytes(score.musicxml),
+        "midi_hash": blobs.put_bytes(score.midi),
+        "json_hash": blobs.put_bytes(score.json_summary),
+    }
+    async with sessions() as session:
+        await session.execute(delete(models.Score).where(models.Score.track_id == track_id))
+        session.add(
+            models.Score(
+                track_id=track_id,
+                tempo_bpm=score.tempo_bpm,
+                note_count=score.note_count,
+                generator="orphee.transcribe/0.1.0",
+                **hashes,
+            )
+        )
+        await session.commit()

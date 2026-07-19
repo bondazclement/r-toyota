@@ -70,7 +70,7 @@ pnpm --filter @orphee/contracts test
 
 - [x] **M0 — Fondations** : contrats figés, `orph-compile`, kernel, squelettes web, CI, compose.
 - [x] **M1 — Ingestion & séparation** : décodage FFmpeg large, BlobStore blake3, jobs, séparation 6 stems (Demucs serveur / repli déterministe), lecteurs de stems
-- [ ] M2 — Rythme & transcription
+- [x] **M2 — Rythme & transcription** : beats/tempo, transcription routée par stem (basic-pitch/pYIN/onsets), quantification adaptative, exports .orph + MusicXML + MIDI — F-mesure 0,90 (piano) / 0,82 (guitare)
 - [ ] M3 — Accords & notation
 - [ ] M4 — Instruments (fin du Module 1)
 - [ ] M5 — Moteur de son

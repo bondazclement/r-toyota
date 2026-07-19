@@ -90,6 +90,40 @@ export function TrackPage() {
         </section>
       )}
 
+      {track.score && (
+        <section className="mb-10">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <SectionTitle>Partition</SectionTitle>
+            <span className="text-xs text-faint tabular-nums">
+              {Math.round(track.score.tempo_bpm)} BPM · {track.score.note_count} notes · PPQ 960
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["orph", ".orph", "Format natif Orphée"],
+                ["musicxml", "MusicXML", "Partition (MuseScore, Finale…)"],
+                ["midi", "MIDI", "Séquenceurs & DAW"],
+              ] as const
+            ).map(([key, label, title]) => (
+              <a
+                key={key}
+                href={track.score!.urls[key]}
+                download
+                title={title}
+                className="rounded-md border border-line px-3 py-2 text-sm text-muted
+                  transition-colors hover:border-accent-dim hover:text-ink"
+              >
+                ↓ {label}
+              </a>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-faint">
+            Le rendu gravé (Verovio) et la grille d'accords arrivent au jalon M3.
+          </p>
+        </section>
+      )}
+
       {presentStems.length > 0 && (
         <section>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

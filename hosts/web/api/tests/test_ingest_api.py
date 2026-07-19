@@ -188,6 +188,18 @@ async def test_full_ingestion_flow(ingest_env: None, tone_mp3_bytes: bytes) -> N
             assert detail["asset"]["codec"] == "mp3"
             assert detail["asset"]["channels"] == 2
 
+            # M2 : une partition est produite et servie dans les 4 formats.
+            score = detail["score"]
+            assert score is not None and score["note_count"] > 0
+            orph = await client.get(score["urls"]["orph"], headers={"Cookie": ""})
+            assert orph.status_code == 200 and orph.content[4:8] == b"ORPH"
+            xml = await client.get(score["urls"]["musicxml"], headers={"Cookie": ""})
+            assert b"score-partwise" in xml.content
+            midi = await client.get(score["urls"]["midi"], headers={"Cookie": ""})
+            assert midi.content[:4] == b"MThd"
+            summary = (await client.get(score["urls"]["json"], headers={"Cookie": ""})).json()
+            assert summary["ppq"] == 960 and summary["tracks"]
+
             # Seconde analyse : la séparation vient du cache (SPEC §4.9).
             second = await client.post(f"/api/v1/tracks/{track_id}/analyze")
             job2_id = second.json()["job_id"]
