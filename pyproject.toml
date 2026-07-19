@@ -13,6 +13,8 @@ members = [
   "kernel/python",
   "bindings/python",
   "hosts/web/api",
+  "modules/common",
+  "modules/transcribe",
 ]
 
 [dependency-groups]
@@ -43,7 +45,19 @@ exclude = ["(^|/)gen/", "(^|/)build/", "(^|/)alembic/versions/"]
 
 [[tool.mypy.overrides]]
 # Code généré par flatc : pas de stubs, importé via orphee_contracts uniquement.
-module = ["orphee_contracts.gen.*", "flatbuffers.*"]
+module = [
+  "orphee_contracts.gen.*",
+  "flatbuffers.*",
+  "redis.*",
+  "rq.*",
+  "torch.*",
+  "demucs.*",
+  "soundfile",
+  "scipy.*",
+  "pyloudnorm",
+  "blake3",
+  "tinytag",
+]
 ignore_missing_imports = true
 follow_imports = "skip"
 

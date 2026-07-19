@@ -36,7 +36,7 @@ describe("LoginPage", () => {
     renderLogin();
     await userEvent.type(screen.getByLabelText("Adresse e-mail"), "clement@example.org");
     await userEvent.type(screen.getByLabelText("Mot de passe"), "correct-horse");
-    await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Entrer dans le studio" }));
 
     expect(await screen.findByText("page projets")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -53,7 +53,7 @@ describe("LoginPage", () => {
     renderLogin();
     await userEvent.type(screen.getByLabelText("Adresse e-mail"), "clement@example.org");
     await userEvent.type(screen.getByLabelText("Mot de passe"), "faux");
-    await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Entrer dans le studio" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Identifiants invalides.");
   });

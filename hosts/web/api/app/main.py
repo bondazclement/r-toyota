@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
-from app import auth, db
+from app import auth, db, ingest
 from app.config import Settings, get_settings
 from app.logging import configure_logging
 from app.observability import install_observability
@@ -46,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(auth.router)
+    api.include_router(ingest.router)
     app.include_router(api)
     return app
 

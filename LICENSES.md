@@ -34,8 +34,18 @@
 | structlog | ≥ 24 | MIT/Apache-2.0 | journalisation JSON |
 | prometheus-client | ≥ 0.20 | Apache-2.0 | métriques |
 | PyJWT | ≥ 2.8 | MIT | jetons d'authentification |
-| argon2-cffi | ≥ 23 | MIT | hachage de mots de passe |
 | tomli-w | ≥ 1.0 | MIT | écriture TOML (fixtures, orph-inst) |
+| python-multipart | ≥ 0.0.9 | Apache-2.0 | uploads multipart FastAPI |
+| blake3 | ≥ 0.4 | CC0-1.0 / Apache-2.0 | adressage par contenu du BlobStore |
+| numpy | ≥ 1.26 | BSD-3-Clause | traitement du signal |
+| scipy | ≥ 1.13 | BSD-3-Clause | filtres (séparateur de repli) |
+| soundfile (+ libsndfile) | ≥ 0.12 | BSD-3-Clause (libsndfile : LGPL-2.1, liaison dynamique) | lecture/écriture WAV & FLAC |
+| pyloudnorm | ≥ 0.1.1 | MIT | mesure LUFS (ITU-R BS.1770) |
+| tinytag | ≥ 2.0 | MIT | lecture de tags (ADR-0003 — remplace mutagen GPL) |
+| rq / redis (client) | ≥ 1.16 / ≥ 5.0 | BSD-3-Clause / MIT | file de jobs (extra `rq`) |
+| demucs | ≥ 4.0 (extra) | MIT | séparation de sources (serveur) — poids htdemucs* : MIT |
+| torch | ≥ 2.2 (extra) | BSD-3-Clause | runtime de demucs |
+| ffmpeg / ffprobe | binaire système | LGPL-2.1+/GPL selon build | décodage (sous-processus, non lié) |
 
 ## Runtime TypeScript
 
@@ -48,6 +58,9 @@
 | tailwindcss | 4.x | MIT | styles |
 | @radix-ui/* | 1.x/2.x | MIT | primitives UI |
 | react-router-dom | 7.x | MIT | routage |
+| wavesurfer.js | 7.x | BSD-3-Clause | formes d'onde / lecteur de stems |
+| @fontsource-variable/fraunces | 5.x | OFL-1.1 (police) / MIT (paquet) | titrage (DA) |
+| @fontsource-variable/inter | 5.x | OFL-1.1 (police) / MIT (paquet) | texte d'interface (DA) |
 
 ## Infrastructure
 

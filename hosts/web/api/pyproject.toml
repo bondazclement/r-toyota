@@ -14,7 +14,19 @@ dependencies = [
   "asyncpg>=0.29",
   "alembic>=1.13",
   "pyjwt>=2.8",
+  "python-multipart>=0.0.9",
+  "orphee-common",
+  "orphee-transcribe",
 ]
+
+[project.optional-dependencies]
+# Image worker : file RQ ; `demucs` ajoute la séparation réelle (torch).
+worker = ["orphee-common[rq]"]
+demucs = ["orphee-transcribe[demucs]"]
+
+[tool.uv.sources]
+orphee-common = { workspace = true }
+orphee-transcribe = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

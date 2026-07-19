@@ -1,1 +1,78 @@
+/* Direction artistique Orphée — « le studio du poète ».
+ *
+ * Noir chaud de régie, ivoire d'encre, or de lyre en accent unique ; une
+ * couleur signalétique par stem (code couleur des consoles de mixage).
+ * Fraunces (serif à chasse expressive) pour le titrage, Inter pour l'UI. */
+
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces Variable", "Georgia", serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+
+  /* Fond & surfaces (du plus profond au plus proche) */
+  --color-bg: #0f0e0c;
+  --color-surface: #17150f;
+  --color-raised: #1e1b14;
+  --color-overlay: #262218;
+  --color-line: #2e2a1f;
+  --color-line-strong: #453e2c;
+
+  /* Encre */
+  --color-ink: #f0e9db;
+  --color-muted: #a89e8a;
+  --color-faint: #6f6757;
+
+  /* Or de lyre */
+  --color-accent: #d9a441;
+  --color-accent-bright: #eec06a;
+  --color-accent-dim: #8a6a2a;
+
+  /* Sémantique */
+  --color-ok: #7fb069;
+  --color-danger: #e0584c;
+
+  /* Console : une couleur par stem (SPEC §4.5) */
+  --color-stem-drums: #e0584c;
+  --color-stem-bass: #5b8def;
+  --color-stem-vocals: #e5a83c;
+  --color-stem-guitar: #58b77e;
+  --color-stem-piano: #9b6fe8;
+  --color-stem-other: #5fb6c4;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum";
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+/* Filigrane de portée : cinq lignes, comme un papier à musique de régie. */
+.staff-backdrop {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 11px,
+    color-mix(in srgb, var(--color-ink) 4%, transparent) 11px,
+    color-mix(in srgb, var(--color-ink) 4%, transparent) 12px
+  );
+}
+
+/* Focus clavier : anneau or, jamais supprimé. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Curseur de lecture wavesurfer */
+.stem-wave ::part(cursor) {
+  border-radius: 1px;
+}

@@ -69,7 +69,7 @@ pnpm --filter @orphee/contracts test
 ## État d'avancement
 
 - [x] **M0 — Fondations** : contrats figés, `orph-compile`, kernel, squelettes web, CI, compose.
-- [ ] M1 — Ingestion & séparation
+- [x] **M1 — Ingestion & séparation** : décodage FFmpeg large, BlobStore blake3, jobs, séparation 6 stems (Demucs serveur / repli déterministe), lecteurs de stems
 - [ ] M2 — Rythme & transcription
 - [ ] M3 — Accords & notation
 - [ ] M4 — Instruments (fin du Module 1)

@@ -1,0 +1,27 @@
+[project]
+name = "orphee-transcribe"
+version = "0.1.0"
+description = "Module 1 : transcription automatique multi-pistes (SPEC §4)"
+requires-python = ">=3.12"
+dependencies = [
+  "orphee-common",
+  "numpy>=1.26",
+  "scipy>=1.13",
+  "soundfile>=0.12",
+  "pyloudnorm>=0.1.1",
+  "tinytag>=2.0",
+]
+
+[project.optional-dependencies]
+# Séparation réelle (serveur) — poids téléchargés au build de l'image worker.
+demucs = ["demucs>=4.0", "torch>=2.2"]
+
+[tool.uv.sources]
+orphee-common = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orphee_transcribe"]

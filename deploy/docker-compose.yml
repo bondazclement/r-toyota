@@ -30,6 +30,9 @@ services:
     environment:
       ORPHEE_DATABASE_URL: postgresql+asyncpg://orphee:${POSTGRES_PASSWORD}@db:5432/orphee
       ORPHEE_REDIS_URL: redis://redis:6379/0
+      ORPHEE_BLOB_ROOT: /data/blobs
+      ORPHEE_QUEUE: rq
+      ORPHEE_SEPARATOR: demucs
     volumes:
       - blobs:/data/blobs
       - models:/data/models
@@ -61,7 +64,6 @@ services:
         condition: service_healthy
 
   worker:
-    profiles: ["m1"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile.worker
@@ -70,6 +72,8 @@ services:
     environment:
       ORPHEE_DATABASE_URL: postgresql+asyncpg://orphee:${POSTGRES_PASSWORD}@db:5432/orphee
       ORPHEE_REDIS_URL: redis://redis:6379/0
+      ORPHEE_BLOB_ROOT: /data/blobs
+      ORPHEE_SEPARATOR: demucs
     volumes:
       - blobs:/data/blobs
       - models:/data/models

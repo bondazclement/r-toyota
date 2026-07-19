@@ -29,6 +29,17 @@ class Settings(BaseSettings):
     bootstrap_user_email: str = ""
     bootstrap_user_password: SecretStr = SecretStr("")
 
+    # --- Ingestion M1 ---
+    blob_root: str = "./data/blobs"
+    queue: Literal["sync", "rq"] = "sync"
+    separator: Literal["bandsplit", "demucs"] = "bandsplit"
+    separator_quality: bool = False
+    max_upload_mb: int = Field(default=200, gt=0)
+    max_audio_duration_s: int = Field(default=900, gt=0)
+    signed_url_ttl_seconds: int = Field(default=3600, gt=0)
+    # Rate limiting (SPEC §11) : fenêtre glissante par IP sur upload/analyse.
+    rate_limit_uploads_per_minute: int = Field(default=12, gt=0)
+
     def require_secret(self) -> str:
         secret = self.secret_key.get_secret_value()
         if not secret:

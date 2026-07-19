@@ -1,0 +1,16 @@
+[project]
+name = "orphee-common"
+version = "0.1.0"
+description = "Capacités d'hôte partagées : BlobStore, file de jobs, signature d'URLs"
+requires-python = ">=3.12"
+dependencies = ["blake3>=0.4"]
+
+[project.optional-dependencies]
+rq = ["rq>=1.16", "redis>=5.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orphee_common"]

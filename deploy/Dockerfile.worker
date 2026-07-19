@@ -1,7 +1,8 @@
 # Image worker Orphée — SPEC §10.
-# M0 : socle identique à l'API + ffmpeg ; la file RQ, torch et les modèles ML
-# arrivent au jalon M1 (les modèles seront téléchargés ICI, au build, jamais au
-# premier lancement — SPEC §10).
+# Socle API + ffmpeg + file RQ. Avec ORPHEE_WITH_DEMUCS=1 (défaut, production),
+# torch + demucs sont installés et les poids htdemucs téléchargés AU BUILD,
+# jamais au premier lancement (SPEC §10). La CI construit avec =0 pour rester
+# rapide ; le séparateur de repli `bandsplit` reste alors disponible.
 
 FROM debian:bookworm-slim AS flatc
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -12,6 +13,7 @@ COPY contracts/toolchain /toolchain
 RUN /toolchain/build-flatc.sh && cp /toolchain/dist/flatc /usr/local/bin/flatc
 
 FROM python:3.12-slim AS runtime
+ARG ORPHEE_WITH_DEMUCS=1
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.8.17 /uv /usr/local/bin/uv
@@ -28,12 +30,17 @@ COPY modules modules
 
 COPY --from=flatc /usr/local/bin/flatc /usr/local/bin/flatc
 ENV ORPHEE_FLATC=/usr/local/bin/flatc
+ENV TORCH_HOME=/data/models/torch
 RUN python3 contracts/generate.py --python-only \
- && uv sync --frozen --no-dev --package orphee-api \
+ && if [ "$ORPHEE_WITH_DEMUCS" = "1" ]; then \
+      uv sync --frozen --no-dev --package orphee-api --extra worker --extra demucs \
+      && .venv/bin/python -c "from demucs.pretrained import get_model; get_model('htdemucs_6s')" ; \
+    else \
+      uv sync --frozen --no-dev --package orphee-api --extra worker ; \
+    fi \
  && rm -rf /root/.cache
 
 ENV PATH="/opt/orphee/.venv/bin:$PATH"
-# Placeholder M0 : échec franc et visible (crash-loop assumé) plutôt qu'un
-# processus qui « réussit » en silence. Remplacé par `rq worker` au jalon M1
-# (PLAN WP1.3) — le service compose reste derrière le profil m1 d'ici là.
-CMD ["sh", "-c", "echo 'worker Orphée non implémenté (jalon M1, PLAN.md WP1.3)' >&2; exit 1"]
+WORKDIR /opt/orphee/hosts/web/api
+# Consomme la file `orphee` (les jobs sont app.worker.run_analysis_job).
+CMD ["sh", "-c", "rq worker --url \"$ORPHEE_REDIS_URL\" orphee"]

@@ -1,38 +1,93 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, useState } from "react";
+import { Link } from "react-router-dom";
 
-import { auth } from "../api/client";
+import { projects } from "../api/client";
+import { AppShell } from "../components/AppShell";
+import { Button, Card, EmptyState, SectionTitle, TuningSpinner } from "../components/ui";
 
 export function ProjectsPage() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  // L'utilisateur courant vient du cache de la requête `me` (posée par RequireAuth).
-  const { data: me } = useQuery({ queryKey: ["me"], queryFn: auth.me });
+  const list = useQuery({ queryKey: ["projects"], queryFn: projects.list });
+  const [name, setName] = useState("");
 
-  const logout = async () => {
-    await auth.logout();
-    queryClient.removeQueries({ queryKey: ["me"] });
-    void navigate("/login");
+  const create = useMutation({
+    mutationFn: () => projects.create(name.trim()),
+    onSuccess: () => {
+      setName("");
+      void queryClient.invalidateQueries({ queryKey: ["projects"] });
+    },
+  });
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (name.trim()) create.mutate();
   };
 
   return (
-    <main className="mx-auto max-w-4xl p-8">
-      <header className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-neutral-900">Projets</h1>
-        <div className="flex items-center gap-4 text-sm text-neutral-600">
-          <span>{me?.email}</span>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="rounded-md border border-neutral-300 px-3 py-1 hover:bg-neutral-100"
-          >
-            Se déconnecter
-          </button>
+    <AppShell>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl text-ink" style={{ fontWeight: 540 }}>
+            Projets
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Un projet par morceau, par répétition ou par album — comme des bandes sur une étagère.
+          </p>
         </div>
-      </header>
-      <p className="text-neutral-500">
-        Aucun projet pour l'instant — l'upload de morceaux arrive au jalon M1.
-      </p>
-    </main>
+        <form onSubmit={onSubmit} className="flex gap-2">
+          <input
+            aria-label="Nom du nouveau projet"
+            placeholder="Nouveau projet…"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className="w-56 rounded-md border border-line bg-raised px-3 py-2 text-sm text-ink
+              placeholder:text-faint focus:border-accent-dim"
+          />
+          <Button type="submit" disabled={create.isPending || !name.trim()}>
+            Créer
+          </Button>
+        </form>
+      </div>
+
+      {list.isPending && <TuningSpinner label="Ouverture du studio…" />}
+      {list.error && <p className="text-sm text-danger">Erreur : {list.error.message}</p>}
+
+      {list.data && list.data.length === 0 && (
+        <EmptyState title="Aucun projet pour l'instant.">
+          Créez votre premier projet, puis déposez-y un enregistrement : Orphée en séparera
+          chaque instrument.
+        </EmptyState>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {list.data?.map((project) => (
+          <Link key={project.id} to={`/projects/${project.id}`} className="group">
+            <Card className="p-5 transition-colors group-hover:border-accent-dim">
+              <div className="flex items-start justify-between">
+                <SectionTitle>{project.name}</SectionTitle>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  className="h-5 w-5 text-faint transition-colors group-hover:text-accent"
+                  aria-hidden
+                >
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </div>
+              <p className="mt-2 text-sm text-muted">
+                {project.track_count === 0
+                  ? "Aucun morceau"
+                  : project.track_count === 1
+                    ? "1 morceau"
+                    : `${project.track_count} morceaux`}
+              </p>
+            </Card>
+          </Link>
+        ))}
+      </div>
+    </AppShell>
   );
 }

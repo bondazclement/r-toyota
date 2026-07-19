@@ -1,9 +1,10 @@
-import * as Label from "@radix-ui/react-label";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { ApiError, auth } from "../api/client";
+import { Lyre } from "../brand/Lyre";
+import { Button, TextField } from "../components/ui";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -23,59 +24,65 @@ export function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-50">
-      <form
-        onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-200 bg-white p-8 shadow-sm"
-      >
-        <h1 className="text-2xl font-semibold text-neutral-900">Orphée</h1>
+    <main className="staff-backdrop flex min-h-screen items-center justify-center bg-bg px-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center gap-4 text-center">
+          <span className="text-accent">
+            <Lyre className="h-14 w-14" />
+          </span>
+          <div>
+            <h1
+              className="font-display text-4xl text-ink"
+              style={{ fontWeight: 560, fontVariationSettings: '"opsz" 60' }}
+            >
+              Orphée
+            </h1>
+            <p className="mt-2 text-sm text-muted">
+              D'un enregistrement, retrouver chaque instrument.
+            </p>
+          </div>
+        </div>
 
-        <div className="space-y-1">
-          <Label.Root htmlFor="email" className="text-sm font-medium text-neutral-700">
-            Adresse e-mail
-          </Label.Root>
-          <input
+        <form
+          onSubmit={onSubmit}
+          className="space-y-4 rounded-xl border border-line bg-surface p-7 shadow-2xl shadow-black/40"
+        >
+          <TextField
+            label="Adresse e-mail"
             id="email"
             type="email"
             required
             autoComplete="username"
             value={email}
             onChange={(event) => setEmailField(event.target.value)}
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
           />
-        </div>
-
-        <div className="space-y-1">
-          <Label.Root htmlFor="password" className="text-sm font-medium text-neutral-700">
-            Mot de passe
-          </Label.Root>
-          <input
+          <TextField
+            label="Mot de passe"
             id="password"
             type="password"
             required
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none"
           />
-        </div>
 
-        {login.error && (
-          <p role="alert" className="text-sm text-red-600">
-            {login.error instanceof ApiError && login.error.status === 401
-              ? "Identifiants invalides."
-              : `Erreur : ${login.error.message}`}
-          </p>
-        )}
+          {login.error && (
+            <p role="alert" className="text-sm text-danger">
+              {login.error instanceof ApiError && login.error.status === 401
+                ? "Identifiants invalides."
+                : `Erreur : ${login.error.message}`}
+            </p>
+          )}
 
-        <button
-          type="submit"
-          disabled={login.isPending}
-          className="w-full rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-50"
-        >
-          {login.isPending ? "Connexion…" : "Se connecter"}
-        </button>
-      </form>
+          <Button type="submit" disabled={login.isPending} className="w-full">
+            {login.isPending ? "Connexion…" : "Entrer dans le studio"}
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-xs text-faint">
+          Séparation de pistes · partitions · grilles d'accords · instruments
+        </p>
+      </div>
     </main>
   );
 }

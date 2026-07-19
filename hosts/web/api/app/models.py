@@ -5,7 +5,15 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -47,7 +55,7 @@ class Project(Base):
 
 
 class Track(Base):
-    """Un morceau uploadé dans un projet (l'audio vit dans le BlobStore, M1)."""
+    """Un morceau uploadé dans un projet (l'audio vit dans le BlobStore)."""
 
     __tablename__ = "tracks"
 
@@ -56,9 +64,101 @@ class Track(Base):
         ForeignKey("projects.id", ondelete="CASCADE"), index=True
     )
     title: Mapped[str] = mapped_column(String(300), default="")
+    original_filename: Mapped[str] = mapped_column(String(300), default="")
+    source_hash: Mapped[str] = mapped_column(String(64), default="")
     status: Mapped[str] = mapped_column(String(32), default="new")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), default=lambda: datetime.now(UTC)
     )
 
     project: Mapped[Project] = relationship(back_populates="tracks")
+    asset: Mapped[AudioAsset | None] = relationship(back_populates="track")
+    stems: Mapped[list[Stem]] = relationship(back_populates="track")
+    jobs: Mapped[list[Job]] = relationship(back_populates="track")
+
+
+class AudioAsset(Base):
+    """Résultat du décodage (miroir DB de `orphee.AudioAsset`, audio.fbs)."""
+
+    __tablename__ = "audio_assets"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    track_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tracks.id", ondelete="CASCADE"), unique=True
+    )
+    blob_hash: Mapped[str] = mapped_column(String(64))
+    pcm_hash: Mapped[str] = mapped_column(String(64), index=True)
+    codec: Mapped[str] = mapped_column(String(60), default="")
+    container: Mapped[str] = mapped_column(String(120), default="")
+    duration_us: Mapped[int] = mapped_column(BigInteger, default=0)
+    sample_rate: Mapped[int] = mapped_column(default=0)
+    channels: Mapped[int] = mapped_column(SmallInteger, default=0)
+    source_channels: Mapped[int] = mapped_column(SmallInteger, default=0)
+    lufs_centi: Mapped[int | None] = mapped_column(SmallInteger, default=None)
+    title: Mapped[str] = mapped_column(String(300), default="")
+    artist: Mapped[str] = mapped_column(String(300), default="")
+
+    track: Mapped[Track] = relationship(back_populates="asset")
+
+
+class Stem(Base):
+    """Un stem séparé (miroir DB de `orphee.Stem`, audio.fbs)."""
+
+    __tablename__ = "stems"
+    __table_args__ = (UniqueConstraint("track_id", "kind", name="uq_stems_track_kind"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    track_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tracks.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16))
+    blob_hash: Mapped[str] = mapped_column(String(64))
+    present: Mapped[bool] = mapped_column(default=True)
+    rms_centi_dbfs: Mapped[int] = mapped_column(default=0)
+    separator: Mapped[str] = mapped_column(String(60), default="")
+    cache_key: Mapped[str] = mapped_column(String(200), default="", index=True)
+
+    track: Mapped[Track] = relationship(back_populates="stems")
+
+
+class Job(Base):
+    """Suivi d'analyse (miroir DB de `orphee.Job`, job.fbs)."""
+
+    __tablename__ = "jobs"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    track_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("tracks.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(32), default="analyze")
+    state: Mapped[str] = mapped_column(String(16), default="pending")
+    error: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), default=lambda: datetime.now(UTC)
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+    )
+
+    track: Mapped[Track] = relationship(back_populates="jobs")
+    steps: Mapped[list[JobStep]] = relationship(back_populates="job", order_by="JobStep.position")
+
+
+class JobStep(Base):
+    __tablename__ = "job_steps"
+    __table_args__ = (UniqueConstraint("job_id", "name", name="uq_job_steps_job_name"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(SmallInteger, default=0)
+    name: Mapped[str] = mapped_column(String(32))
+    state: Mapped[str] = mapped_column(String(16), default="pending")
+    progress_permille: Mapped[int] = mapped_column(SmallInteger, default=0)
+    message: Mapped[str] = mapped_column(String(500), default="")
+    cache_key: Mapped[str] = mapped_column(String(200), default="")
+    cached: Mapped[bool] = mapped_column(default=False)
+
+    job: Mapped[Job] = relationship(back_populates="steps")

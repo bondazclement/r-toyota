@@ -112,11 +112,25 @@ jobs:
 
   python-tests:
     runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: orphee
+          POSTGRES_PASSWORD: orphee
+          POSTGRES_DB: orphee_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U orphee -d orphee_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           version: ${{ env.UV_VERSION }}
+      - name: ffmpeg (décodage M1)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: flatc épinglé (cache)
         uses: actions/cache@v4
         with:
@@ -186,12 +200,14 @@ jobs:
           push: false
           cache-from: type=gha,scope=api
           cache-to: type=gha,scope=api,mode=max
-      - name: Build image worker
+      - name: Build image worker (sans torch/demucs en CI — voir Dockerfile.worker)
         uses: docker/build-push-action@v6
         with:
           context: .
           file: deploy/Dockerfile.worker
           push: false
+          build-args: |
+            ORPHEE_WITH_DEMUCS=0
           cache-from: type=gha,scope=worker
           cache-to: type=gha,scope=worker,mode=max
       - name: Build image web
