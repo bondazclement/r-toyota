@@ -41,7 +41,7 @@ typedef float orphee_sample_t; /**< Échantillon float32. */
 #endif
 
 /** Constantes du format de partition `.orph` (SPEC §5.1). */
-#define ORPHEE_SCORE_PPQ 960u
+#define ORPHEE_SCORE_PPQ            960u
 #define ORPHEE_SCORE_FORMAT_VERSION 1u
 
 /**

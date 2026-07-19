@@ -46,9 +46,8 @@ static const name_entry track_kinds[] = {
 DEFINE_MAP(orphc_track_kind, track_kinds)
 
 static const name_entry chord_qualities[] = {
-    {"N", 0},    {"maj", 1},  {"min", 2},    {"dim", 3}, {"aug", 4},  {"sus2", 5},  {"sus4", 6},
-    {"7", 7},    {"maj7", 8}, {"min7", 9},   {"min7b5", 10},          {"6", 11},    {"min6", 12},
-    {"add9", 13},
+    {"N", 0}, {"maj", 1},  {"min", 2},  {"dim", 3},     {"aug", 4}, {"sus2", 5},  {"sus4", 6},
+    {"7", 7}, {"maj7", 8}, {"min7", 9}, {"min7b5", 10}, {"6", 11},  {"min6", 12}, {"add9", 13},
 };
 DEFINE_MAP(orphc_chord_quality, chord_qualities)
 
@@ -74,8 +73,8 @@ DEFINE_MAP(orphc_key_mode, key_modes)
 
 /* Entrées : dièses et bémols acceptés. Sorties canoniques : dièses. */
 static const name_entry pitch_classes[] = {
-    {"C", 0},  {"C#", 1}, {"Db", 1}, {"D", 2},  {"D#", 3}, {"Eb", 3}, {"E", 4},
-    {"F", 5},  {"F#", 6}, {"Gb", 6}, {"G", 7},  {"G#", 8}, {"Ab", 8}, {"A", 9},
-    {"A#", 10}, {"Bb", 10}, {"B", 11},
+    {"C", 0},  {"C#", 1}, {"Db", 1},  {"D", 2},   {"D#", 3}, {"Eb", 3},
+    {"E", 4},  {"F", 5},  {"F#", 6},  {"Gb", 6},  {"G", 7},  {"G#", 8},
+    {"Ab", 8}, {"A", 9},  {"A#", 10}, {"Bb", 10}, {"B", 11},
 };
 DEFINE_MAP(orphc_pitch_class, pitch_classes)

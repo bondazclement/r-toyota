@@ -1,0 +1,37 @@
+# Image web Orphée : build statique React servi par Caddy — SPEC §10.
+
+FROM debian:bookworm-slim AS flatc
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates git cmake g++ make && rm -rf /var/lib/apt/lists/*
+COPY contracts/toolchain/VERSION /toolchain-version
+RUN git clone --depth 1 --branch "v$(cat /toolchain-version)" \
+      https://github.com/google/flatbuffers.git /src \
+ && cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release \
+      -DFLATBUFFERS_BUILD_TESTS=OFF -DFLATBUFFERS_BUILD_FLATLIB=OFF \
+      -DFLATBUFFERS_BUILD_FLATHASH=OFF -DFLATBUFFERS_INSTALL=OFF \
+ && cmake --build /build --target flatc -j"$(nproc)" \
+ && cp /build/flatc /usr/local/bin/flatc
+
+FROM node:22-bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+ && rm -rf /var/lib/apt/lists/* \
+ && corepack enable
+WORKDIR /opt/orphee
+
+COPY pnpm-workspace.yaml package.json* pnpm-lock.yaml ./
+COPY contracts/schemas contracts/schemas
+COPY contracts/generate.py contracts/generate.py
+COPY contracts/toolchain/VERSION contracts/toolchain/VERSION
+COPY contracts/ts contracts/ts
+COPY hosts/web/ui hosts/web/ui
+
+COPY --from=flatc /usr/local/bin/flatc /usr/local/bin/flatc
+ENV ORPHEE_FLATC=/usr/local/bin/flatc
+RUN python3 contracts/generate.py --ts-only \
+ && pnpm install --frozen-lockfile \
+ && pnpm --filter @orphee/ui build
+
+FROM caddy:2-alpine
+COPY deploy/Caddyfile.web /etc/caddy/Caddyfile
+COPY --from=build /opt/orphee/hosts/web/ui/dist /srv
+EXPOSE 80

@@ -1,0 +1,197 @@
+# CI Orphée (SPEC §9.2) : lint · core-build-matrix · core-tests · python-tests
+# · ui-tests · contracts-compat · docker-build · m0-roundtrip (porte de sortie M0).
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  UV_VERSION: "0.8.17"
+  PNPM_VERSION: "10.33.0"
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: flatc épinglé (cache)
+        uses: actions/cache@v4
+        with:
+          path: contracts/toolchain/dist
+          key: flatc-${{ hashFiles('contracts/toolchain/VERSION') }}
+      - run: contracts/toolchain/build-flatc.sh
+      - run: python3 contracts/generate.py
+      - name: Python — ruff + mypy strict
+        run: |
+          uv sync --all-packages
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy kernel bindings hosts modules
+      - name: C — clang-format
+        run: |
+          find core tools/orph-compile/src tools/orph-compile/tests -name '*.c' -o -name '*.h' \
+            | xargs clang-format --dry-run -Werror
+      - name: TS — eslint + tsc
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @orphee/ui lint
+          pnpm --filter @orphee/ui typecheck
+          pnpm --filter @orphee/contracts typecheck
+
+  contracts-compat:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 contracts/check_compat.py check
+
+  core-build-matrix:
+    # Verrou de portabilité (SPEC §14.5) : le noyau compile sur les 4 chaînes
+    # en -Wall -Wextra -Wpedantic -Werror. Rapport taille/RAM en artefact.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc-x86_64
+            setup: ""
+            configure: cmake -B build-ci
+          - name: clang-x86_64
+            setup: ""
+            configure: CC=clang cmake -B build-ci
+          - name: aarch64-linux
+            setup: gcc-aarch64-linux-gnu
+            configure: cmake -B build-ci -DCMAKE_TOOLCHAIN_FILE=core/cmake/aarch64-linux-gnu.cmake
+          - name: arm-none-eabi
+            setup: gcc-arm-none-eabi
+            configure: cmake -B build-ci -DCMAKE_TOOLCHAIN_FILE=core/cmake/arm-none-eabi.cmake
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cross-compilateur
+        if: matrix.setup != ''
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.setup }}
+      - run: ${{ matrix.configure }}
+      - run: cmake --build build-ci --target orphee_core -j"$(nproc)"
+      - name: Rapport taille binaire / RAM statique
+        run: |
+          SIZE_TOOL=size
+          [ "${{ matrix.name }}" = "arm-none-eabi" ] && SIZE_TOOL=arm-none-eabi-size
+          [ "${{ matrix.name }}" = "aarch64-linux" ] && SIZE_TOOL=aarch64-linux-gnu-size
+          $SIZE_TOOL build-ci/core/liborphee_core.a | tee size-report-${{ matrix.name }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: size-report-${{ matrix.name }}
+          path: size-report-${{ matrix.name }}.txt
+
+  core-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build-ci
+      - run: cmake --build build-ci -j"$(nproc)"
+      - run: ctest --test-dir build-ci --output-on-failure
+
+  python-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: flatc épinglé (cache)
+        uses: actions/cache@v4
+        with:
+          path: contracts/toolchain/dist
+          key: flatc-${{ hashFiles('contracts/toolchain/VERSION') }}
+      - run: contracts/toolchain/build-flatc.sh
+      - run: python3 contracts/generate.py --python-only
+      - run: uv sync --all-packages
+      # SPEC §9.1 : couverture >= 75 % sur modules/.
+      - run: uv run pytest --cov=modules --cov-fail-under=75
+
+  ui-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: flatc épinglé (cache)
+        uses: actions/cache@v4
+        with:
+          path: contracts/toolchain/dist
+          key: flatc-${{ hashFiles('contracts/toolchain/VERSION') }}
+      - run: contracts/toolchain/build-flatc.sh
+      - run: python3 contracts/generate.py --ts-only
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r test
+      - run: pnpm --filter @orphee/ui build
+
+  m0-roundtrip:
+    # Porte de sortie M0 (SPEC §13) : round-trip TOML -> .orph -> C/Python/TS.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: flatc épinglé (cache)
+        uses: actions/cache@v4
+        with:
+          path: contracts/toolchain/dist
+          key: flatc-${{ hashFiles('contracts/toolchain/VERSION') }}
+      - run: pnpm install --frozen-lockfile
+      - run: scripts/m0_roundtrip.sh
+
+  docker-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile.api
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Build image worker
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile.worker
+          push: false
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,scope=worker,mode=max
+      - name: Build image web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile.web
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max

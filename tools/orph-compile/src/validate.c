@@ -78,8 +78,8 @@ int orphc_validate_buffer(const void *buf, size_t size, char *err, size_t errlen
         if (orphee_KeyPoint_tonic(p) > 11) {
             return failf(err, errlen, "key_map #%zu : tonic > 11", i);
         }
-        if (i > 0 && orphee_KeyPoint_tick(p) <=
-                         orphee_KeyPoint_tick(orphee_KeyPoint_vec_at(keys, i - 1))) {
+        if (i > 0 &&
+            orphee_KeyPoint_tick(p) <= orphee_KeyPoint_tick(orphee_KeyPoint_vec_at(keys, i - 1))) {
             return failf(err, errlen, "key_map : ticks non strictement croissants (#%zu)", i);
         }
     }
@@ -127,9 +127,11 @@ int orphc_validate_buffer(const void *buf, size_t size, char *err, size_t errlen
             if (orphee_ControlPoint_number(cp) > 127) {
                 return failf(err, errlen, "track %u control #%zu : number > 127", id, i);
             }
-            if (i > 0 && orphee_ControlPoint_tick(cp) <
-                             orphee_ControlPoint_tick(orphee_ControlPoint_vec_at(controls, i - 1))) {
-                return failf(err, errlen, "track %u : contrôleurs non triés par tick (#%zu)", id, i);
+            if (i > 0 &&
+                orphee_ControlPoint_tick(cp) <
+                    orphee_ControlPoint_tick(orphee_ControlPoint_vec_at(controls, i - 1))) {
+                return failf(err, errlen, "track %u : contrôleurs non triés par tick (#%zu)", id,
+                             i);
             }
         }
     }

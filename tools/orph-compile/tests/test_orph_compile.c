@@ -67,8 +67,7 @@ static void test_compile_full(void) {
     /* bpm = 120.0 → 500000 µs/noire (conversion canonique). */
     orphee_TempoPoint_vec_t tempo = orphee_Score_tempo_map(score);
     CHECK_EQ_INT(orphee_TempoPoint_vec_len(tempo), 3);
-    CHECK_EQ_INT(orphee_TempoPoint_micros_per_quarter(orphee_TempoPoint_vec_at(tempo, 2)),
-                 500000);
+    CHECK_EQ_INT(orphee_TempoPoint_micros_per_quarter(orphee_TempoPoint_vec_at(tempo, 2)), 500000);
 
     /* Accords : G/B (root 7, bass 11), N (root 0, bass 255). */
     orphee_ChordEvent_vec_t chords = orphee_Score_chords(score);
@@ -170,9 +169,9 @@ static void test_midi_export(void) {
     const unsigned char *bytes = buf;
     CHECK(size > 22);
     CHECK(memcmp(bytes, "MThd", 4) == 0);
-    CHECK_EQ_INT(bytes[9], 1);                       /* SMF type 1 */
-    CHECK_EQ_INT(bytes[10] << 8 | bytes[11], 2);     /* conducteur + 1 piste */
-    CHECK_EQ_INT(bytes[12] << 8 | bytes[13], 960);   /* division PPQ */
+    CHECK_EQ_INT(bytes[9], 1);                     /* SMF type 1 */
+    CHECK_EQ_INT(bytes[10] << 8 | bytes[11], 2);   /* conducteur + 1 piste */
+    CHECK_EQ_INT(bytes[12] << 8 | bytes[13], 960); /* division PPQ */
     CHECK(memcmp(bytes + 14, "MTrk", 4) == 0);
     free(buf);
 }

@@ -1,0 +1,41 @@
+# Image worker Orphée — SPEC §10.
+# M0 : socle identique à l'API + ffmpeg ; la file RQ, torch et les modèles ML
+# arrivent au jalon M1 (les modèles seront téléchargés ICI, au build, jamais au
+# premier lancement — SPEC §10).
+
+FROM debian:bookworm-slim AS flatc
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates git cmake g++ make && rm -rf /var/lib/apt/lists/*
+COPY contracts/toolchain/VERSION /toolchain-version
+RUN git clone --depth 1 --branch "v$(cat /toolchain-version)" \
+      https://github.com/google/flatbuffers.git /src \
+ && cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release \
+      -DFLATBUFFERS_BUILD_TESTS=OFF -DFLATBUFFERS_BUILD_FLATLIB=OFF \
+      -DFLATBUFFERS_BUILD_FLATHASH=OFF -DFLATBUFFERS_INSTALL=OFF \
+ && cmake --build /build --target flatc -j"$(nproc)" \
+ && cp /build/flatc /usr/local/bin/flatc
+
+FROM python:3.12-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:0.8.17 /uv /usr/local/bin/uv
+WORKDIR /opt/orphee
+
+COPY pyproject.toml uv.lock ./
+COPY contracts/schemas contracts/schemas
+COPY contracts/generate.py contracts/generate.py
+COPY contracts/toolchain/VERSION contracts/toolchain/VERSION
+COPY kernel/python kernel/python
+COPY bindings/python bindings/python
+COPY hosts/web/api hosts/web/api
+COPY modules modules
+
+COPY --from=flatc /usr/local/bin/flatc /usr/local/bin/flatc
+ENV ORPHEE_FLATC=/usr/local/bin/flatc
+RUN python3 contracts/generate.py --python-only \
+ && uv sync --frozen --no-dev --package orphee-api \
+ && rm -rf /root/.cache
+
+ENV PATH="/opt/orphee/.venv/bin:$PATH"
+# Placeholder M0 : remplacé par `rq worker` au jalon M1 (WP1.3).
+CMD ["python", "-c", "print('worker Orphée : la file RQ arrive au jalon M1 (voir PLAN.md WP1.3)')"]

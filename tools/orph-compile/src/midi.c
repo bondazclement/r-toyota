@@ -136,10 +136,10 @@ static int build_conductor(chunk *c, orphee_Score_table_t score, char *err, size
     size_t is = 0;
 
     while (it < nt || is < ns) {
-        uint32_t tt = it < nt ? orphee_TempoPoint_tick(orphee_TempoPoint_vec_at(tempo, it))
-                              : UINT32_MAX;
-        uint32_t ts = is < ns ? orphee_TimeSigPoint_tick(orphee_TimeSigPoint_vec_at(sigs, is))
-                              : UINT32_MAX;
+        uint32_t tt =
+            it < nt ? orphee_TempoPoint_tick(orphee_TempoPoint_vec_at(tempo, it)) : UINT32_MAX;
+        uint32_t ts =
+            is < ns ? orphee_TimeSigPoint_tick(orphee_TimeSigPoint_vec_at(sigs, is)) : UINT32_MAX;
         if (ts <= tt) {
             orphee_TimeSigPoint_struct_t p = orphee_TimeSigPoint_vec_at(sigs, is++);
             uint8_t den = orphee_TimeSigPoint_denominator(p);

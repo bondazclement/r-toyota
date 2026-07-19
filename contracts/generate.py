@@ -72,28 +72,33 @@ def run_flatc(flatc: Path, args: list[str]) -> None:
 
 
 def main() -> None:
+    do_python = "--ts-only" not in sys.argv
+    do_ts = "--python-only" not in sys.argv
     missing = [s for s in SCHEMAS if not (SCHEMAS_DIR / s).is_file()]
     if missing:
         sys.exit(f"schémas manquants : {missing}")
 
     flatc = find_flatc()
 
-    for out_dir in (PY_OUT, TS_OUT):
+    targets = [d for d, wanted in ((PY_OUT, do_python), (TS_OUT, do_ts)) if wanted]
+    for out_dir in targets:
         if out_dir.exists():
             shutil.rmtree(out_dir)
         out_dir.mkdir(parents=True)
 
-    run_flatc(flatc, ["--python", "--gen-onefile", "-o", str(PY_OUT)])
-    run_flatc(flatc, ["--ts", "-o", str(TS_OUT)])
-    (PY_OUT / "__init__.py").touch()
+    if do_python:
+        run_flatc(flatc, ["--python", "--gen-onefile", "-o", str(PY_OUT)])
+        (PY_OUT / "__init__.py").touch()
+        expected_py = [PY_OUT / f"{Path(s).stem}_generated.py" for s in SCHEMAS]
+        if missing_py := [p.name for p in expected_py if not p.is_file()]:
+            sys.exit(f"génération Python incomplète : {missing_py}")
+    if do_ts:
+        run_flatc(flatc, ["--ts", "-o", str(TS_OUT)])
+        if not (TS_OUT / "score.ts").is_file():
+            sys.exit("génération TypeScript incomplète")
 
-    expected_py = [PY_OUT / f"{Path(s).stem}_generated.py" for s in SCHEMAS]
-    if missing_py := [p.name for p in expected_py if not p.is_file()]:
-        sys.exit(f"génération Python incomplète : {missing_py}")
-    if not (TS_OUT / "score.ts").is_file():
-        sys.exit("génération TypeScript incomplète")
-
-    print(f"OK — Python : {PY_OUT.relative_to(ROOT)}, TS : {TS_OUT.relative_to(ROOT)}")
+    done = [str(d.relative_to(ROOT)) for d in targets]
+    print(f"OK — {', '.join(done)}")
 
 
 if __name__ == "__main__":

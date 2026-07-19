@@ -1,0 +1,18 @@
+# Unit systemd : pile docker-compose Orphée (SPEC §3.3 « Supervision »).
+# Installation : cp orphee.service /etc/systemd/system/ && systemctl enable --now orphee
+[Unit]
+Description=Orphée — suite d'outils musicaux (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/orphee/deploy
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+ExecReload=/usr/bin/docker compose up -d --remove-orphans
+
+[Install]
+WantedBy=multi-user.target

@@ -53,8 +53,8 @@ static int64_t req_int(ctx *c, toml_table_t *t, const char *key, int64_t lo, int
         return 0;
     }
     if (d.u.i < lo || d.u.i > hi) {
-        failf(c, "%s : `%s` = %" PRId64 " hors plage [%" PRId64 ", %" PRId64 "]", where, key,
-              d.u.i, lo, hi);
+        failf(c, "%s : `%s` = %" PRId64 " hors plage [%" PRId64 ", %" PRId64 "]", where, key, d.u.i,
+              lo, hi);
         return 0;
     }
     return d.u.i;
@@ -224,8 +224,8 @@ static orphee_Note_vec_ref_t build_notes(ctx *c, flatcc_builder_t *b, toml_table
             opt_enum(c, t, "articulation", orphc_articulation_from_name, 0, where);
         uint32_t raw = (uint32_t)opt_int(c, t, "raw_onset_us", 0, UINT32_MAX, 0, where);
         uint8_t confidence = (uint8_t)opt_int(c, t, "confidence", 0, 255, 255, where);
-        orphee_Note_vec_push_create(b, tick, duration, pitch, velocity, channel, articulation,
-                                    raw, confidence);
+        orphee_Note_vec_push_create(b, tick, duration, pitch, velocity, channel, articulation, raw,
+                                    confidence);
     }
     return orphee_Note_vec_end(b);
 }

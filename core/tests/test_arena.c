@@ -52,8 +52,8 @@ static void test_invalid_args(void) {
     CHECK(orphee_arena_alloc(&arena, 1, 1) == NULL);
 
     orphee_arena_init(&arena, mem, sizeof mem);
-    CHECK(orphee_arena_alloc(&arena, 0, 8) == NULL);  /* taille nulle */
-    CHECK(orphee_arena_alloc(&arena, 8, 3) == NULL);  /* alignement non puissance de 2 */
+    CHECK(orphee_arena_alloc(&arena, 0, 8) == NULL); /* taille nulle */
+    CHECK(orphee_arena_alloc(&arena, 8, 3) == NULL); /* alignement non puissance de 2 */
     CHECK(orphee_arena_alloc(&arena, 8, 0) == NULL);
 }
 

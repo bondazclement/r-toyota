@@ -117,8 +117,7 @@ static void decompile_to(FILE *out, orphee_Score_table_t score) {
         orphee_ControlPoint_vec_t controls = orphee_Track_controls(trk);
         for (size_t i = 0; i < orphee_ControlPoint_vec_len(controls); i++) {
             orphee_ControlPoint_struct_t cp = orphee_ControlPoint_vec_at(controls, i);
-            fprintf(out, "\n[[track.control]]\ntick = %" PRIu32 "\n",
-                    orphee_ControlPoint_tick(cp));
+            fprintf(out, "\n[[track.control]]\ntick = %" PRIu32 "\n", orphee_ControlPoint_tick(cp));
             print_str_kv(out, "kind", orphc_control_kind_to_name(orphee_ControlPoint_kind(cp)));
             fprintf(out, "number = %u\nvalue = %u\n", orphee_ControlPoint_number(cp),
                     orphee_ControlPoint_value(cp));

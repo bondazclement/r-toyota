@@ -142,12 +142,10 @@ static int rebuild_pruned(flatcc_builder_t *b, orphee_Score_table_t score) {
         orphee_ChordEvent_vec_start(b);
         for (size_t i = 0; i < orphee_ChordEvent_vec_len(chords); i++) {
             orphee_ChordEvent_struct_t ch = orphee_ChordEvent_vec_at(chords, i);
-            orphee_ChordEvent_vec_push_create(b, orphee_ChordEvent_tick(ch),
-                                              orphee_ChordEvent_duration(ch),
-                                              orphee_ChordEvent_root(ch),
-                                              orphee_ChordEvent_quality(ch),
-                                              orphee_ChordEvent_bass(ch),
-                                              orphee_ChordEvent_confidence(ch));
+            orphee_ChordEvent_vec_push_create(
+                b, orphee_ChordEvent_tick(ch), orphee_ChordEvent_duration(ch),
+                orphee_ChordEvent_root(ch), orphee_ChordEvent_quality(ch),
+                orphee_ChordEvent_bass(ch), orphee_ChordEvent_confidence(ch));
         }
         chords_ref = orphee_ChordEvent_vec_end(b);
     }
@@ -173,8 +171,7 @@ static int rebuild_pruned(flatcc_builder_t *b, orphee_Score_table_t score) {
     return 0;
 }
 
-static void report_json(FILE *report, orphee_Score_table_t score, size_t in_size,
-                        size_t out_size) {
+static void report_json(FILE *report, orphee_Score_table_t score, size_t in_size, size_t out_size) {
     orphee_Track_vec_t tracks = orphee_Score_tracks(score);
     size_t ntracks = orphee_Track_vec_len(tracks);
 
@@ -184,8 +181,7 @@ static void report_json(FILE *report, orphee_Score_table_t score, size_t in_size
     fprintf(report, "  \"output_bytes\": %zu,\n", out_size);
     fprintf(report, "  \"dropped\": [\"title\", \"markers\", \"provenance\"],\n");
     fprintf(report, "  \"read_ram_bytes\": %zu,\n", out_size); /* lecture zéro-copie */
-    fprintf(report, "  \"chords\": %zu,\n",
-            orphee_ChordEvent_vec_len(orphee_Score_chords(score)));
+    fprintf(report, "  \"chords\": %zu,\n", orphee_ChordEvent_vec_len(orphee_Score_chords(score)));
     fprintf(report, "  \"tracks\": [\n");
     for (size_t i = 0; i < ntracks; i++) {
         orphee_Track_table_t trk = orphee_Track_vec_at(tracks, i);
