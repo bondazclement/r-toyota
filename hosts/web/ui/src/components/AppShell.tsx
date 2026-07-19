@@ -25,6 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Wordmark compact />
           </Link>
           <div className="flex items-center gap-4 text-sm">
+            <Link to="/instruments" className="text-muted transition-colors hover:text-ink">
+              Instruments
+            </Link>
             <span className="hidden text-muted sm:block">{me?.email}</span>
             <button
               type="button"

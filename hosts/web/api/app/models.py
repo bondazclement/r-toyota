@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
     DateTime,
@@ -17,6 +19,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+
+# Dimensions des empreintes (SPEC §4.8) — doivent matcher la migration 0004.
+EMBEDDING_DIM = 512
+DESCRIPTOR_DIM = 112
 
 
 def _uuid() -> uuid.UUID:
@@ -180,3 +186,85 @@ class Score(Base):
     tempo_bpm: Mapped[float] = mapped_column()
     note_count: Mapped[int] = mapped_column(default=0)
     generator: Mapped[str] = mapped_column(String(60), default="")
+
+
+class Instrument(Base):
+    """Instrument de la bibliothèque (SPEC §7) + centroïdes d'empreinte (§4.8)."""
+
+    __tablename__ = "instruments"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    instrument_id: Mapped[str] = mapped_column(String(200), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(300))
+    family: Mapped[str] = mapped_column(String(120), index=True)
+    license: Mapped[str] = mapped_column(String(120))
+    library: Mapped[str] = mapped_column(String(120), index=True)
+    engine: Mapped[str] = mapped_column(String(20), default="sampler")
+    source_kind: Mapped[str] = mapped_column(String(16))  # sf2 | orphinst
+    source_path: Mapped[str] = mapped_column(String(500))
+    source_bank: Mapped[int] = mapped_column(SmallInteger, default=0)
+    source_program: Mapped[int] = mapped_column(SmallInteger, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), default=lambda: datetime.now(UTC)
+    )
+    indexed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    # Centroïdes sur les rendus de la grille (k-NN grossier, SPEC §4.8).
+    embedding_centroid: Mapped[Any | None] = mapped_column(Vector(EMBEDDING_DIM), default=None)
+    descriptor_centroid: Mapped[Any | None] = mapped_column(Vector(DESCRIPTOR_DIM), default=None)
+
+    renders: Mapped[list[InstrumentRender]] = relationship(back_populates="instrument")
+
+
+class InstrumentRender(Base):
+    """Un point de la grille de rendu hors-ligne (SPEC §7.3)."""
+
+    __tablename__ = "instrument_renders"
+    __table_args__ = (
+        UniqueConstraint("instrument_pk", "pitch", "dynamic", name="uq_renders_point"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    instrument_pk: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("instruments.id", ondelete="CASCADE"), index=True
+    )
+    pitch: Mapped[int] = mapped_column(SmallInteger)
+    dynamic: Mapped[str] = mapped_column(String(8))  # pp | mf | ff
+    velocity: Mapped[int] = mapped_column(SmallInteger)
+    renderer: Mapped[str] = mapped_column(String(60), default="")
+
+    instrument: Mapped[Instrument] = relationship(back_populates="renders")
+    fingerprint: Mapped[Fingerprint | None] = relationship(back_populates="render")
+
+
+class Fingerprint(Base):
+    """Empreinte d'un rendu : embedding (étage B) + descripteurs (étage A)."""
+
+    __tablename__ = "fingerprints"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    render_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("instrument_renders.id", ondelete="CASCADE"), unique=True
+    )
+    embedding_model: Mapped[str] = mapped_column(String(60), default="")
+    embedding: Mapped[Any] = mapped_column(Vector(EMBEDDING_DIM))
+    descriptors: Mapped[Any] = mapped_column(Vector(DESCRIPTOR_DIM))
+
+    render: Mapped[InstrumentRender] = relationship(back_populates="fingerprint")
+
+
+class CorpusStats(Base):
+    """Moyenne/écart-type des descripteurs sur le corpus (z-score, SPEC §4.8)."""
+
+    __tablename__ = "corpus_stats"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    name: Mapped[str] = mapped_column(String(60), unique=True, default="default")
+    sample_count: Mapped[int] = mapped_column(default=0)
+    descriptor_mean: Mapped[Any] = mapped_column(Vector(DESCRIPTOR_DIM))
+    descriptor_std: Mapped[Any] = mapped_column(Vector(DESCRIPTOR_DIM))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+    )

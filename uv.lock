@@ -14,9 +14,11 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "orph-inst",
     "orphee-api",
     "orphee-common",
     "orphee-contracts",
+    "orphee-instruments",
     "orphee-kernel",
     "orphee-transcribe",
     "orphee-workspace",
@@ -2252,6 +2254,33 @@ wheels = [
 ]
 
 [[package]]
+name = "orph-inst"
+version = "0.1.0"
+source = { editable = "tools/orph-inst" }
+dependencies = [
+    { name = "flatbuffers" },
+    { name = "numpy", version = "1.26.4", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "orphee-contracts" },
+    { name = "pydantic" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "soundfile" },
+    { name = "tomli-w" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "flatbuffers", specifier = "==24.3.25" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "orphee-contracts", editable = "bindings/python" },
+    { name = "pydantic", specifier = ">=2.8" },
+    { name = "scipy", specifier = ">=1.13" },
+    { name = "soundfile", specifier = ">=0.12" },
+    { name = "tomli-w", specifier = ">=1.0" },
+]
+
+[[package]]
 name = "orphee-api"
 version = "0.1.0"
 source = { editable = "hosts/web/api" }
@@ -2260,7 +2289,9 @@ dependencies = [
     { name = "asyncpg" },
     { name = "fastapi" },
     { name = "orphee-common" },
+    { name = "orphee-instruments" },
     { name = "orphee-transcribe" },
+    { name = "pgvector" },
     { name = "prometheus-client" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -2286,8 +2317,10 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "orphee-common", editable = "modules/common" },
     { name = "orphee-common", extras = ["rq"], marker = "extra == 'worker'", editable = "modules/common" },
+    { name = "orphee-instruments", editable = "modules/instruments" },
     { name = "orphee-transcribe", editable = "modules/transcribe" },
     { name = "orphee-transcribe", extras = ["demucs"], marker = "extra == 'demucs'", editable = "modules/transcribe" },
+    { name = "pgvector", specifier = ">=0.5.0" },
     { name = "prometheus-client", specifier = ">=0.20" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-settings", specifier = ">=2.4" },
@@ -2331,6 +2364,35 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "flatbuffers", specifier = "==24.3.25" }]
+
+[[package]]
+name = "orphee-instruments"
+version = "0.1.0"
+source = { editable = "modules/instruments" }
+dependencies = [
+    { name = "librosa" },
+    { name = "numpy", version = "1.26.4", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "orph-inst" },
+    { name = "orphee-common" },
+    { name = "orphee-contracts" },
+    { name = "pretty-midi" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
+    { name = "soundfile" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "librosa", specifier = ">=0.10" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "orph-inst", editable = "tools/orph-inst" },
+    { name = "orphee-common", editable = "modules/common" },
+    { name = "orphee-contracts", editable = "bindings/python" },
+    { name = "pretty-midi", specifier = ">=0.2.10" },
+    { name = "scipy", specifier = ">=1.13" },
+    { name = "soundfile", specifier = ">=0.12" },
+]
 
 [[package]]
 name = "orphee-kernel"
@@ -2439,6 +2501,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz", hash = "sha256:17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a", size = 135180, upload-time = "2026-04-27T01:46:08.907Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl", hash = "sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189", size = 57328, upload-time = "2026-04-27T01:46:07.06Z" },
+]
+
+[[package]]
+name = "pgvector"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/ec/6eb80aebc728200f95229219882994c1b0585b956ca47da5edb9d062627a/pgvector-0.5.0.tar.gz", hash = "sha256:07a9dcf735696879406983afc6eba9a787cef7c0cf6c367ca1a5779f036dee74", size = 35170, upload-time = "2026-07-06T18:27:27.767Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5c/e4/a5573f2c579ca9ad133293bfb624148ba0893674ca4a6eeec85ced9a6a09/pgvector-0.5.0-py3-none-any.whl", hash = "sha256:fedc9800894e6da2be51358d7b7c574bf34f247ca741a5a09513622135f5964f", size = 30958, upload-time = "2026-07-06T18:27:26.797Z" },
 ]
 
 [[package]]

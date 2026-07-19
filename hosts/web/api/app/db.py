@@ -22,6 +22,10 @@ class Base(DeclarativeBase):
 
 
 def create_engine(settings: Settings) -> AsyncEngine:
+    # Les colonnes pgvector passent par le type SQLAlchemy `pgvector.sqlalchemy
+    # .Vector` (encodage/décodage texte) : aucun codec asyncpg à enregistrer —
+    # en enregistrer un ferait doublon avec le bind processor et casserait
+    # l'insertion (chaîne reçue là où le codec attend une liste).
     return create_async_engine(settings.database_url, pool_pre_ping=True)
 
 

@@ -56,6 +56,39 @@ cd /opt/orphee && git pull
 cd deploy && docker compose build && systemctl reload orphee
 ```
 
+## Bibliothèque d'instruments (M4)
+
+La migration `0004` crée l'extension **pgvector** (l'image `pgvector/pgvector:
+pg16` du compose l'embarque). Après le premier démarrage :
+
+```sh
+# 1. Soundfont d'amorçage (MIT) dans l'image worker/api :
+apt-get install -y fluid-soundfont-gm       # /usr/share/sounds/sf2/FluidR3_GM.sf2
+
+# 2. Corpus + index (≈ 20-40 min, relançable — ne refait pas le déjà-indexé) :
+docker compose exec api python -m app.bootstrap_instruments --index
+
+# 3. Vérification :
+curl -fsS -b cookie.txt https://$ORPHEE_DOMAIN/api/v1/instruments | head -c 300
+```
+
+Bibliothèques supplémentaires (Salamander, VSCO-2 CE…) : télécharger via
+`modules/instruments/scripts/fetch_corpus.py` puis importer par
+`POST /api/v1/instruments/import` (licence obligatoire, stockée par
+instrument — SPEC §12).
+
+## Check-list de mise en production (test de sortie M4 / Module 1)
+
+- [ ] DNS : A/AAAA de `ORPHEE_DOMAIN` → serveur ; `curl -I https://…` répond.
+- [ ] TLS : certificat Caddy émis (journal `docker compose logs caddy`).
+- [ ] Migrations : `docker compose logs api-migrate` se termine sur `0004`.
+- [ ] Sauvegardes : cron `pg_dump` + `rsync` des blobs actifs (section ci-dessus),
+      restauration testée une fois (`psql < dump` + rsync inverse).
+- [ ] `/metrics` scrapé depuis le réseau interne uniquement.
+- [ ] Corpus d'instruments amorcé et indexé (`app.bootstrap_instruments --index`).
+- [ ] Parcours complet : upload mp3 → stems audibles → partition (4 formats) →
+      grille d'accords corrigeable → top-10 d'instruments justifié par piste.
+
 ## Note M0
 
 À ce jalon, la pile sert : la page de connexion (UI), `/health`, `/metrics` et

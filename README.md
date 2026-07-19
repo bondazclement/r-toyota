@@ -72,7 +72,7 @@ pnpm --filter @orphee/contracts test
 - [x] **M1 — Ingestion & séparation** : décodage FFmpeg large, BlobStore blake3, jobs, séparation 6 stems (Demucs serveur / repli déterministe), lecteurs de stems
 - [x] **M2 — Rythme & transcription** : beats/tempo, transcription routée par stem (basic-pitch/pYIN/onsets), quantification adaptative, exports .orph + MusicXML + MIDI — F-mesure 0,90 (piano) / 0,82 (guitare)
 - [x] **M3 — Accords & notation** : tonalité (Krumhansl–Schmuckler), grille d'accords lettrée (gabarits + Viterbi, inversions par la basse), accords dans `.orph`/MusicXML, éditeur de corrections, gravure Verovio (ADR-0005) — exactitude accords 0,78 (seuil 0,65)
-- [ ] M4 — Instruments (fin du Module 1)
+- [x] **M4 — Instruments (fin du Module 1)** : format `.orphinst` (orph-inst, profil mcu), imports SFZ/SF2 (parseur maison)/dossiers, corpus FluidR3_GM (188 presets), rendu hors-ligne + descripteurs ~112 d + embeddings, index pgvector (k-NN < 100 ms), top-10 par piste **expliqué**, gestionnaire d'instruments dans l'UI
 - [ ] M5 — Moteur de son
 - [ ] M6 — Desktop / Raspberry Pi
 - [ ] M7 — Embarqué (Teensy 4.1)

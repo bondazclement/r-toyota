@@ -52,6 +52,9 @@
 | pretty_midi | ≥ 0.2.10 | MIT | manipulation MIDI (basic-pitch, corpus) |
 | music21 | ≥ 9.1 | BSD-3-Clause | notation, exports MusicXML/MIDI |
 | mir_eval | ≥ 0.7 (dev) | MIT | métriques de transcription (benchmarks) |
+| pgvector (client Python) | ≥ 0.5 | MIT | colonnes vector SQLAlchemy (empreintes M4) |
+| fluidsynth (binaire) | système | LGPL-2.1 (sous-processus, non lié) | rendu hors-ligne SF2 (M4) + corpus de test M2 |
+| FluidR3_GM (soundfont) | paquet Debian | MIT | corpus d'amorçage d'instruments (M4-1.5) |
 | resampy / numba / llvmlite | transitives | ISC / BSD-2-Clause | rééchantillonnage, JIT librosa |
 | setuptools (<81) | runtime | MIT | pkg_resources requis par resampy |
 | fluidsynth + fluid-soundfont-gm | binaires système (dev/CI) | LGPL-2.1 / MIT | rendu du corpus de test M2 (sous-processus) |
@@ -88,7 +91,10 @@
 |---|---|---|
 | essentia | AGPL-3.0 | **interdit par défaut** ; ADR obligatoire |
 | madmom | BY-NC-SA (restrictions) | optionnel derrière extra, ADR avant activation (M2) |
-| Verovio | LGPL-2.1 | ADR à l'introduction (M3) |
-| FluidSynth | LGPL-2.1 | ADR à l'introduction (M4), liaison dynamique |
+| Verovio | LGPL-2.1 | **tranché** : introduit en M3 (ADR-0005) |
+| FluidSynth | LGPL-2.1 | **tranché** : sous-processus (binaire système), jamais lié (M4, ADR-0006) |
+| sf2utils | GPL-3.0+ | **écarté** (copyleft fort) : parseur SF2 maison `sf2parse.py` (M4, ADR-0006) |
+| sfizz | BSD-2-Clause (lib) | indisponible en paquet/wheel : sampler maison, branchable derrière `Renderer` (ADR-0006) |
+| Poids PANNs / OpenL3 | variable (Apache-2.0 / poids CC) | non embarqués ; `EmbeddingModel` branchable, repli déterministe (ADR-0006) |
 | Poids de modèles MIR | variable (souvent CC-BY-NC) | vérifier modèle par modèle (M1+) |
 | Bibliothèques d'échantillons | variable | licence stockée par instrument dans `.orphinst` (M4) |

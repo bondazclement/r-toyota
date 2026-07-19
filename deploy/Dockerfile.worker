@@ -14,8 +14,8 @@ RUN /toolchain/build-flatc.sh && cp /toolchain/dist/flatc /usr/local/bin/flatc
 
 FROM python:3.12-slim AS runtime
 ARG ORPHEE_WITH_DEMUCS=1
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
- && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg fluidsynth fluid-soundfont-gm && rm -rf /var/lib/apt/lists/*
 COPY --from=ghcr.io/astral-sh/uv:0.8.17 /uv /usr/local/bin/uv
 WORKDIR /opt/orphee
 
@@ -27,6 +27,7 @@ COPY kernel/python kernel/python
 COPY bindings/python bindings/python
 COPY hosts/web/api hosts/web/api
 COPY modules modules
+COPY tools/orph-inst tools/orph-inst
 
 COPY --from=flatc /usr/local/bin/flatc /usr/local/bin/flatc
 ENV ORPHEE_FLATC=/usr/local/bin/flatc

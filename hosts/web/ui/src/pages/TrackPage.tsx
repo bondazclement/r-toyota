@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router-dom";
 import { type StemKind, tracks } from "../api/client";
 import { AppShell } from "../components/AppShell";
 import { ChordGrid } from "../components/ChordGrid";
+import { MatchesPanel } from "../components/MatchesPanel";
 import { EngravedScore } from "../components/EngravedScore";
 import { PipelineProgress } from "../components/PipelineProgress";
 import { StemPlayer } from "../components/StemPlayer";
@@ -201,6 +202,18 @@ export function TrackPage() {
               ))}
             </p>
           )}
+        </section>
+      )}
+
+      {presentStems.length > 0 && track.status === "ready" && (
+        <section className="mt-10">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <SectionTitle>Instruments suggérés</SectionTitle>
+            <Link to="/instruments" className="text-xs text-muted hover:text-ink">
+              Ouvrir la bibliothèque →
+            </Link>
+          </div>
+          <MatchesPanel trackId={trackId} enabled />
         </section>
       )}
     </AppShell>

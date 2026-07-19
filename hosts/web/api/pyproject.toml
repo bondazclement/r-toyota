@@ -17,6 +17,8 @@ dependencies = [
   "python-multipart>=0.0.9",
   "orphee-common",
   "orphee-transcribe",
+  "pgvector>=0.5.0",
+  "orphee-instruments",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +29,7 @@ demucs = ["orphee-transcribe[demucs]"]
 [tool.uv.sources]
 orphee-common = { workspace = true }
 orphee-transcribe = { workspace = true }
+orphee-instruments = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

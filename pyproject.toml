@@ -21,6 +21,8 @@ members = [
   "hosts/web/api",
   "modules/common",
   "modules/transcribe",
+  "modules/instruments",
+  "tools/orph-inst",
 ]
 
 [dependency-groups]

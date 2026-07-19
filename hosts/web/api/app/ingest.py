@@ -470,6 +470,7 @@ async def job_stream(websocket: WebSocket, job_id: uuid.UUID) -> None:
 
 _BLOB_MEDIA_TYPES = {
     "flac": "audio/flac",
+    "mp3": "audio/mpeg",
     "orph": "application/octet-stream",
     "musicxml": "application/vnd.recordare.musicxml+xml",
     "midi": "audio/midi",

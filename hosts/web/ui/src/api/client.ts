@@ -205,3 +205,57 @@ export const tracks = {
 export const jobs = {
   get: (jobId: string) => api<Job>(`/jobs/${jobId}`),
 };
+
+// --- Instruments (SPEC §7.4) + appariements (§4.8) --------------------------
+
+export interface Instrument {
+  id: string; // « fluidr3-gm.yamaha-grand-piano »
+  name: string;
+  family: string; // taxonomie pointée
+  license: string;
+  library: string;
+  engine: string;
+  indexed: boolean;
+  preview_url: string;
+}
+
+export interface InstrumentDetail extends Instrument {
+  source_kind: string;
+  render_count: number;
+}
+
+export interface InstrumentMatch {
+  instrument_id: string;
+  name: string;
+  library: string;
+  family: string;
+  license: string;
+  score: number;
+  embedding_cosine: number;
+  descriptor_similarity: number;
+  explanation: string[];
+  preview_url: string;
+}
+
+export interface StemMatches {
+  stem: StemKind;
+  matches: InstrumentMatch[];
+}
+
+export const instruments = {
+  list: (filters: { family?: string; q?: string; license?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.family) params.set("family", filters.family);
+    if (filters.q) params.set("q", filters.q);
+    if (filters.license) params.set("license", filters.license);
+    const query = params.toString();
+    return api<Instrument[]>(`/instruments${query ? `?${query}` : ""}`);
+  },
+  detail: (instrumentId: string) => api<InstrumentDetail>(`/instruments/${instrumentId}`),
+  reindex: (instrumentId: string) =>
+    api<{ fingerprints: number }>(`/instruments/${instrumentId}/reindex`, { method: "POST" }),
+};
+
+export const matches = {
+  ofTrack: (trackId: string) => api<StemMatches[]>(`/tracks/${trackId}/matches`),
+};
