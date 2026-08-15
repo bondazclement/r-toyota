@@ -13,8 +13,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from orphee_common.soundfont import find_soundfont
 
-SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
+SOUNDFONT = find_soundfont() or Path("/usr/share/soundfonts/FluidR3_GM.sf2")
 BENCH_DIR = Path(__file__).resolve().parents[1] / "benchmarks"
 F_MEASURE_THRESHOLD = 0.70
 TEMPO_TOLERANCE = 0.02  # ±2 % (SPEC §9.1), octaves métriques admises

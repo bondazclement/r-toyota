@@ -17,10 +17,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from orphee_common.soundfont import find_soundfont
+
 from orphee_instruments.importers.sf2 import list_presets
 from orphee_instruments.taxonomy import slugify
 
-DEFAULT_SF2 = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
+# Résolue à l'import : le chemin dépend de la distribution (voir
+# orphee_common.soundfont). Reste une valeur de repli si rien n'est installé,
+# pour que les appels `path.is_file()` restent naturels côté appelants.
+DEFAULT_SF2 = find_soundfont() or Path("/usr/share/soundfonts/FluidR3_GM.sf2")
 
 
 @dataclass(frozen=True)

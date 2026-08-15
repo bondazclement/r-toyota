@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     bootstrap_user_email: str = ""
     bootstrap_user_password: SecretStr = SecretStr("")
 
+    # Poste local (SPEC §2 : la web app n'est qu'un hôte) : quand `ui_dist`
+    # pointe vers le build React, l'API sert aussi l'interface — une seule URL
+    # http://localhost:PORT, sans reverse proxy ni second processus.
+    ui_dist: str = ""
+
     # --- Ingestion M1 ---
     blob_root: str = "./data/blobs"
     queue: Literal["sync", "rq"] = "sync"

@@ -21,13 +21,14 @@ import pytest
 import soundfile
 from alembic import command
 from alembic.config import Config
+from orphee_common.soundfont import find_soundfont
 
 API_DIR = Path(__file__).resolve().parents[1]
 TEST_DB_URL = os.environ.get(
     "ORPHEE_TEST_DATABASE_URL",
     "postgresql+asyncpg://orphee:orphee@localhost:5433/orphee_test",
 )
-SOUNDFONT = Path("/usr/share/sounds/sf2/FluidR3_GM.sf2")
+SOUNDFONT = find_soundfont() or Path("/usr/share/soundfonts/FluidR3_GM.sf2")
 
 pytestmark = pytest.mark.skipif(
     shutil.which("fluidsynth") is None or shutil.which("ffmpeg") is None or not SOUNDFONT.is_file(),
